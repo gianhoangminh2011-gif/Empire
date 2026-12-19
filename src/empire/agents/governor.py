@@ -1,4 +1,4 @@
-"""Hierarchical directive planning for Governor bots."""
+"""Hierarchical directive planning for Governor bots (with anti-famine standing order)."""
 
 from dataclasses import dataclass
 from enum import IntEnum
@@ -9,7 +9,7 @@ from empire.agents.roster import BotRoster
 from empire.core.resources import Resources
 from empire.world.tasks import Task, TaskBoard
 
-DirectiveKind = Literal["stockpile_resource"]
+DirectiveKind = Literal["stockpile_resource", "maintain_food_floor"]
 
 
 class DirectiveTier(IntEnum):
@@ -66,7 +66,7 @@ def plan_governor_directive(
     roster: BotRoster,
     board: TaskBoard,
 ) -> GovernorPlan:
-    if directive.kind != "stockpile_resource":
+    if directive.kind not in ("stockpile_resource", "maintain_food_floor"):
         return GovernorPlan(directive.directive_id, (), "blocked", f"Chưa hỗ trợ: {directive.kind}")
 
     current = getattr(inventory, directive.target_key, None)
@@ -77,6 +77,9 @@ def plan_governor_directive(
 
     deficit = directive.target_amount - current
     if deficit <= 0:
+        if directive.kind == "maintain_food_floor":
+            # Standing order stays active silently when above floor
+            return GovernorPlan(directive.directive_id, (), "in_progress", "Đang giữ an toàn mức lương thực.")
         return GovernorPlan(directive.directive_id, (), "achieved", "Đã đạt chỉ tiêu kho.")
 
     if _active_tasks_for_directive(board, directive.directive_id) > 0:
@@ -161,7 +164,11 @@ def run_governor_queue(
         plan = plan_governor_directive(d, tick, inventory, roster, board)
         plans.append(plan)
 
-        if plan.status in ("planned", "in_progress", "blocked") and highest_active_tier is None:
+        # Only lock lower tiers if this directive actually needs work right now
+        needs_lock = plan.status == "planned" or (
+            plan.status in ("in_progress", "blocked") and d.kind != "maintain_food_floor"
+        )
+        if needs_lock and highest_active_tier is None:
             highest_active_tier = item.tier
 
     return tuple(plans)
