@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Empire Bots — 2.5D Web Client</title>
+  <style>
+    :root {
+      --bg: #0f172a; --panel: #1e293b; --border: #334155;
+      --text: #e2e8f0; --muted: #94a3b8; --accent: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text);
+      min-height: 100vh; display: flex; flex-direction: column;
+    }
+    header {
+      padding: 10px 14px; background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; gap: 10px;
+      align-items: center; justify-content: space-between;
+    }
+    .brand { font-weight: 700; }
+    .badge {
+      font-size: 12px; padding: 3px 8px; border-radius: 999px;
+      background: #334155; color: var(--muted);
+    }
+    .badge.live { background: rgba(34,197,94,0.18); color: #86efac; }
+    .badge.local { background: rgba(245,158,11,0.2); color: #fde68a; }
+    .resources { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; }
+    .res {
+      background: #0f172a; border: 1px solid var(--border);
+      border-radius: 8px; padding: 4px 8px;
+    }
+    main {
+      flex: 1; display: grid; grid-template-columns: 1fr 330px;
+      gap: 12px; padding: 12px;
+    }
+    @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+    .stage {
+      background: radial-gradient(circle at 50% 35%, #1e3a5f, #0f172a 75%);
+      border: 1px solid var(--border); border-radius: 12px;
+      position: relative; min-height: 360px; overflow: hidden;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+    .sidebar { display: flex; flex-direction: column; gap: 10px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px;
+    }
+    .card h2 {
+      margin: 0 0 8px; font-size: 12px; text-transform: uppercase;
+      letter-spacing: 0.6px; color: var(--muted);
+    }
+    .row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+    input, select, button {
+      font: inherit; font-size: 13px; border-radius: 8px;
+      border: 1px solid var(--border); padding: 6px 9px;
+      background: #0f172a; color: var(--text);
+    }
+    button { cursor: pointer; background: #334155; font-weight: 600; }
+    button.primary { background: var(--accent); color: #0f172a; border-color: transparent; }
+    .log {
+      max-height: 170px; overflow-y: auto;
+      font-family: ui-monospace, monospace; font-size: 12px; line-height: 1.45;
+      color: #cbd5e1; background: #0f172a; border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px;
+    }
+    .list { font-size: 12px; color: #cbd5e1; margin: 0; padding-left: 16px; }
+    .muted { color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <span class="brand">Empire Bots · 2.5D</span>
+      <span id="statusBadge" class="badge local">LOCAL DEMO</span>
+    </div>
+    <div id="resourcesBar" class="resources"></div>
+  </header>
+
+  <main>
+    <section class="stage"><canvas id="isoCanvas"></canvas></section>
+
+    <aside class="sidebar">
+      <div class="card">
+        <h2>Chế độ &amp; Thời gian</h2>
+        <div class="row">
+          <input id="apiUrl" value="http://127.0.0.1:8000" style="flex:1" />
+          <button id="btnConnect">Nối API</button>
+        </div>
+        <div class="row">
+          <button class="primary" id="btnStep1">+1 ngày</button>
+          <button id="btnStep5">+5 ngày</button>
+          <button id="btnAuto">Tự chạy</button>
+          <button id="btnReset">Reset</button>
+        </div>
+        <p class="muted" style="margin:4px 0 0">Không bật server vẫn chơi ngay bằng mô phỏng trực tiếp trên trình duyệt.</p>
+      </div>
+
+      <div class="card">
+        <h2>Spawn Bot</h2>
+        <div class="row">
+          <select id="spawnRole" style="flex:1">
+            <option value="gatherer">gatherer</option>
+            <option value="builder">builder</option>
+            <option value="scout">scout</option>
+            <option value="soldier">soldier</option>
+            <option value="merchant">merchant</option>
+            <option value="scholar">scholar</option>
+            <option value="governor">governor</option>
+          </select>
+          <button class="primary" id="btnSpawn">Spawn</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Chỉ thị Governor</h2>
+        <div class="row">
+          <select id="dirKind">
+            <option value="stockpile_resource">stockpile_resource</option>
+            <option value="maintain_food_floor">maintain_food_floor</option>
+          </select>
+          <select id="dirKey">
+            <option value="food">food</option>
+            <option value="wood">wood</option>
+            <option value="stone">stone</option>
+            <option value="iron">iron</option>
+            <option value="gold">gold</option>
+          </select>
+        </div>
+        <div class="row">
+          <input id="dirAmount" type="number" value="80" min="1" style="width:90px" />
+          <select id="dirTier" style="flex:1">
+            <option value="CRITICAL">CRITICAL</option>
+            <option value="HIGH" selected>HIGH</option>
+            <option value="NORMAL">NORMAL</option>
+            <option value="LOW">LOW</option>
+          </select>
+          <button class="primary" id="btnDirective">Giao</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Chỉ thị đang chạy</h2>
+        <ul id="directivesList" class="list"><li class="muted">Chưa có chỉ thị.</li></ul>
+      </div>
+
+      <div class="card">
+        <h2>Nhật ký sự kiện</h2>
+        <div id="eventLog" class="log">Sẵn sàng — chơi ngay hoặc bấm "Nối API".</div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const MAP_SIZE = 8, TILE_W = 68, TILE_H = 34;
+    const TERRAIN = [
+      ["water","water","grass","grass","forest","forest","stone","mountain"],
+      ["water","grass","grass","farm","grass","forest","stone","stone"],
+      ["grass","grass","farm","farm","capital","grass","grass","forest"],
+      ["grass","farm","grass","grass","grass","grass","iron","stone"],
+      ["forest","grass","grass","grass","grass","farm","grass","grass"],
+      ["forest","forest","grass","farm","grass","grass","grass","water"],
+      ["stone","grass","grass","grass","forest","grass","water","water"],
+      ["mountain","stone","forest","grass","grass","water","water","water"],
+    ];
+    const TILE_COLOR = {
+      water: ["#1d4ed8","#1e40af","#172554"], grass: ["#4d7c0f","#3f6212","#365314"],
+      farm: ["#a16207","#854d0e","#713f12"], forest: ["#166534","#14532d","#052e16"],
+      stone: ["#64748b","#475569","#334155"], iron: ["#52525b","#3f3f46","#27272a"],
+      mountain: ["#94a3b8","#64748b","#475569"], capital: ["#d97706","#b45309","#78350f"],
+    };
+    const ROLE_COLOR = {
+      gatherer:"#facc15", builder:"#fb923c", scout:"#38bdf8",
+      soldier:"#ef4444", merchant:"#a855f7", scholar:"#22d3ee", governor:"#f43f5e",
+    };
+    const SPAWN_COST = {
+      gatherer:{food:20,wood:10,gold:5}, builder:{food:20,wood:20,gold:10},
+      scout:{food:15,wood:10,gold:10}, soldier:{food:25,iron:10,gold:15},
+      merchant:{food:20,gold:25}, scholar:{food:20,wood:10,gold:30},
+      governor:{food:30,gold:50},
+    };
+
+    const canvas = document.getElementById("isoCanvas");
+    const ctx = canvas.getContext("2d");
+    const statusBadge = document.getElementById("statusBadge");
+    const resourcesBar = document.getElementById("resourcesBar");
+    const directivesList = document.getElementById("directivesList");
+    const eventLog = document.getElementById("eventLog");
+
+    let liveApi = false;
+    let botSeq = 1, dirSeq = 1, autoTimer = null;
+    let currentState = makeLocalState();
+
+    function makeLocalState() {
+      return {
+        tick: 0, day: 1, era: "ancient", seed: 2027,
+        max_population: 20, alive_count: 0,
+        resources: { food: 120, wood: 100, stone: 60, iron: 30, gold: 80 },
+        bots: [], active_directives: [], completed_directives: [],
+      };
+    }
+
+    function apiBase() { return document.getElementById("apiUrl").value.replace(/\/+$/, ""); }
+    function setBadge(text, cls) {
+      statusBadge.textContent = text;
+      statusBadge.className = "badge " + cls;
+    }
+    function appendLog(line) {
+      const div = document.createElement("div");
+      div.textContent = line;
+      eventLog.prepend(div);
+      while (eventLog.children.length > 40) eventLog.removeChild(eventLog.lastChild);
+    }
+
+    function renderUI(state) {
+      currentState = state;
+      const r = state.resources || {};
+      resourcesBar.innerHTML = [
+        `Ngày ${state.day ?? state.tick}`, `Kỷ: ${state.era}`,
+        `Dân: ${state.alive_count}/${state.max_population}`,
+        `🌾 ${r.food ?? 0}`, `🪵 ${r.wood ?? 0}`,
+        `🪨 ${r.stone ?? 0}`, `⛓ ${r.iron ?? 0}`, `💰 ${r.gold ?? 0}`,
+      ].map((t) => `<span class="res">${t}</span>`).join("");
+
+      const dirs = state.active_directives || [];
+      directivesList.innerHTML = dirs.length
+        ? dirs.map((d) => `<li><b>[${d.tier}]</b> ${d.directive_id}: ${d.kind} ${d.target_key}=${d.target_amount}</li>`).join("")
+        : `<li class="muted">Chưa có chỉ thị.</li>`;
+      drawMap();
+    }
+
+    function stepLocal(commands = []) {
+      const s = currentState;
+      const events = [];
+      for (const cmd of commands) {
+        if (cmd.type === "spawn") {
+          const hasGatherer = s.bots.some((b) => b.role === "gatherer" && b.alive);
+          if (cmd.role !== "gatherer" && !hasGatherer) {
+            events.push({ tick: s.tick, kind: "spawn_blocked", message: "Cần ít nhất 1 gatherer trước!" });
+            continue;
+          }
+          const cost = SPAWN_COST[cmd.role] || { food: 20 };
+          let ok = true;
+          for (const [k, v] of Object.entries(cost)) {
+            if ((s.resources[k] || 0) < v) ok = false;
+          }
+          if (!ok) {
+            events.push({ tick: s.tick, kind: "spawn_blocked", message: `Thiếu tài nguyên cho ${cmd.role}` });
+            continue;
+          }
+          for (const [k, v] of Object.entries(cost)) s.resources[k] -= v;
+          s.bots.push({ bot_id: cmd.bot_id, role: cmd.role, alive: true });
+          s.alive_count = s.bots.filter((b) => b.alive).length;
+          events.push({ tick: s.tick, kind: "spawned", message: `${cmd.bot_id} (${cmd.role})` });
+        } else if (cmd.type === "add_directive") {
+          s.active_directives.push({
+            directive_id: cmd.directive_id, kind: cmd.kind,
+            target_key: cmd.target_key, target_amount: cmd.target_amount,
+            tier: cmd.tier, order: cmd.order,
+          });
+          events.push({ tick: s.tick, kind: "directive", message: `${cmd.directive_id} [${cmd.tier}] ${cmd.target_key}=${cmd.target_amount}` });
+        }
+      }
+      s.tick += 1;
+      s.day = s.tick + 1;
+      const gatherers = s.bots.filter((b) => b.role === "gatherer" && b.alive).length;
+      const merchants = s.bots.filter((b) => b.role === "merchant" && b.alive).length;
+      if (gatherers > 0) {
+        s.resources.food += gatherers * 5;
+        s.resources.wood += gatherers * 3;
+        s.resources.stone += gatherers * 2;
+      }
+      if (merchants > 0) s.resources.gold += merchants * 4;
+      s.resources.food = Math.max(0, s.resources.food - s.alive_count);
+
+      s.active_directives = s.active_directives.filter((d) => {
+        if ((s.resources[d.target_key] || 0) >= d.target_amount && d.kind === "stockpile_resource") {
+          events.push({ tick: s.tick, kind: "directive_done", message: `Hoàn thành ${d.directive_id}` });
+          return false;
+        }
+        return true;
+      });
+      renderUI(s);
+      events.forEach((ev) => appendLog(`[D${ev.tick}] ${ev.kind}: ${ev.message}`));
+    }
+
+    async function tryConnectApi() {
+      try {
+        const res = await fetch(`${apiBase()}/api/state`);
+        const data = await res.json();
+        liveApi = true;
+        setBadge("LIVE API", "live");
+        renderUI(data.state);
+        appendLog("Đã nối live vào empire.server!");
+      } catch {
+        liveApi = false;
+        setBadge("LOCAL DEMO", "local");
+        renderUI(currentState);
+        appendLog("Không thấy server — chạy chế độ LOCAL DEMO trực tiếp.");
+      }
+    }
+
+    async function sendStep(commands = []) {
+      if (!liveApi) { stepLocal(commands); return; }
+      try {
+        const res = await fetch(`${apiBase()}/api/step`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ commands }),
+        });
+        const data = await res.json();
+        if (!res.ok) { appendLog(`Lỗi: ${data.error || res.status}`); return; }
+        renderUI(data.state);
+        (data.events || []).forEach((ev) => appendLog(`[D${ev.tick ?? data.state.tick}] ${ev.kind}: ${ev.message ?? ""}`));
+      } catch {
+        liveApi = false;
+        setBadge("LOCAL DEMO", "local");
+        stepLocal(commands);
+      }
+    }
+
+    async function resetWorld() {
+      botSeq = 1; dirSeq = 1; eventLog.innerHTML = "";
+      if (!liveApi) {
+        currentState = makeLocalState();
+        renderUI(currentState);
+        appendLog("Đã reset (LOCAL DEMO, seed=2027).");
+        return;
+      }
+      const res = await fetch(`${apiBase()}/api/reset`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ seed: 2027 }),
+      });
+      const data = await res.json();
+      renderUI(data.state);
+      appendLog("Đã reset (LIVE API, seed=2027).");
+    }
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(300, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawMap();
+    }
+    function isoToScreen(x, y, cx, cy) {
+      return [cx + (x - y) * (TILE_W / 2), cy + (x + y) * (TILE_H / 2)];
+    }
+    function drawTile(sx, sy, elev, colors) {
+      const hw = TILE_W / 2, hh = TILE_H / 2, ty = sy - elev;
+      ctx.beginPath();
+      ctx.moveTo(sx, ty - hh); ctx.lineTo(sx + hw, ty); ctx.lineTo(sx, ty + hh); ctx.lineTo(sx - hw, ty);
+      ctx.closePath(); ctx.fillStyle = colors[0]; ctx.fill();
+      ctx.strokeStyle = "rgba(15,23,42,0.35)"; ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(sx - hw, ty); ctx.lineTo(sx, ty + hh); ctx.lineTo(sx, ty + hh + elev + 8); ctx.lineTo(sx - hw, ty + elev + 8);
+      ctx.closePath(); ctx.fillStyle = colors[1]; ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(sx + hw, ty); ctx.lineTo(sx, ty + hh); ctx.lineTo(sx, ty + hh + elev + 8); ctx.lineTo(sx + hw, ty + elev + 8);
+      ctx.closePath(); ctx.fillStyle = colors[2]; ctx.fill();
+    }
+    function drawMap() {
+      const w = canvas.parentElement.clientWidth || 600;
+      const h = canvas.parentElement.clientHeight || 400;
+      ctx.clearRect(0, 0, w, h);
+      const cx = w / 2, cy = Math.max(85, h / 2 - (MAP_SIZE * TILE_H) / 2 + 24);
+      const t = performance.now() / 1000;
+      for (let y = 0; y < MAP_SIZE; y++) {
+        for (let x = 0; x < MAP_SIZE; x++) {
+          const kind = TERRAIN[y][x];
+          const elev = kind === "water" ? 0 : kind === "mountain" ? 20 : kind === "capital" ? 12 : kind === "stone" ? 10 : 6;
+          const wave = kind === "water" ? Math.sin(t * 2 + x + y) * 1.5 : 0;
+          const [sx, sy] = isoToScreen(x, y, cx, cy);
+          drawTile(sx, sy + wave, elev, TILE_COLOR[kind]);
+          if (kind === "capital") {
+            ctx.fillStyle = "#fde68a"; ctx.fillRect(sx - 8, sy - elev - 18, 16, 14);
+            ctx.fillStyle = "#92400e"; ctx.beginPath();
+            ctx.moveTo(sx - 11, sy - elev - 18); ctx.lineTo(sx, sy - elev - 29); ctx.lineTo(sx + 11, sy - elev - 18);
+            ctx.closePath(); ctx.fill();
+          }
+        }
+      }
+      (currentState.bots || []).forEach((bot, idx) => {
+        if (!bot.alive) return;
+        const bx = (2 + (idx % 4) * 1.15) % (MAP_SIZE - 1);
+        const by = (2 + Math.floor(idx / 4) * 1.1) % (MAP_SIZE - 1);
+        const bob = Math.sin(t * 3 + idx) * 2.5;
+        const [sx, sy] = isoToScreen(bx, by, cx, cy);
+        ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.beginPath(); ctx.ellipse(sx, sy - 6, 7, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = ROLE_COLOR[bot.role] || "#fff"; ctx.beginPath(); ctx.arc(sx, sy - 16 + bob, 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#0f172a"; ctx.stroke();
+        ctx.fillStyle = "#f8fafc"; ctx.font = "10px system-ui"; ctx.textAlign = "center";
+        ctx.fillText(bot.bot_id, sx, sy - 26 + bob);
+      });
+    }
+
+    document.getElementById("btnConnect").onclick = tryConnectApi;
+    document.getElementById("btnStep1").onclick = () => sendStep([]);
+    document.getElementById("btnStep5").onclick = async () => { for (let i = 0; i < 5; i++) await sendStep([]); };
+    document.getElementById("btnReset").onclick = resetWorld;
+    document.getElementById("btnAuto").onclick = (e) => {
+      if (autoTimer) { clearInterval(autoTimer); autoTimer = null; e.target.textContent = "Tự chạy"; }
+      else { autoTimer = setInterval(() => sendStep([]), 800); e.target.textContent = "Dừng"; }
+    };
+    document.getElementById("btnSpawn").onclick = () => {
+      const role = document.getElementById("spawnRole").value;
+      sendStep([{ type: "spawn", bot_id: `${role.slice(0,2)}${botSeq++}`, role }]);
+    };
+    document.getElementById("btnDirective").onclick = () => {
+      sendStep([{
+        type: "add_directive", directive_id: `d_${dirSeq++}`, governor_id: "gov1",
+        kind: document.getElementById("dirKind").value,
+        target_key: document.getElementById("dirKey").value,
+        target_amount: Number(document.getElementById("dirAmount").value) || 50,
+        tier: document.getElementById("dirTier").value, order: dirSeq,
+      }]);
+    };
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    renderUI(currentState);
+    setInterval(drawMap, 60);
+  </script>
+</body>
+</html>
