@@ -1,0 +1,12 @@
+[package]
+name = "empire_fast"
+version = "0.1.0"
+edition = "2021"
+description = "Rust acceleration kernel (PyO3) for Empire Bots siege & ranked Elo math"
+
+[lib]
+name = "empire_fast"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pyo3 = { version = "0.22", features = ["extension-module"] }
