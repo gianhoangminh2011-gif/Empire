@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <title>Empire Bots — 2.5D Chiến Thuật (v2.5)</title>
+  <title>Empire Bots — 2.5D Chiến Thuật (v2.6)</title>
   <style>
     :root {
       --bg: #07101c;
@@ -105,8 +105,16 @@
       box-shadow: 0 4px 14px rgba(0,0,0,0.45);
     }
 
+    .quest-bar {
+      position: fixed; left: 10px; top: 96px; z-index: 16;
+      background: rgba(15,23,42,0.88); border: 1px solid rgba(245,158,11,0.45);
+      border-radius: 10px; padding: 5px 9px; font-size: 11px; color: #fde68a;
+      backdrop-filter: blur(6px); max-width: 240px; pointer-events: none;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+    }
+    .quest-bar b { color: #f8fafc; }
     .feed {
-      position: fixed; left: 10px; top: 58px; z-index: 15;
+      position: fixed; left: 10px; top: 132px; z-index: 15;
       max-width: 230px; display: flex; flex-direction: column; gap: 3px;
       pointer-events: none;
     }
@@ -145,6 +153,7 @@
       <span class="pill era" id="eraPill">Kỷ Cổ Đại</span>
       <span class="pill" id="dayPill">Ngày 1</span>
       <span class="pill" id="popPill">Dân 0/60</span>
+      <span class="pill" id="powerPill">⚡ 0 vs 0</span>
       <span class="pill alert" id="raidPill">Đột kích: 18d</span>
     </div>
     <div class="pill-row">
@@ -156,6 +165,7 @@
     </div>
   </div>
 
+  <div class="quest-bar" id="questBar">🎯 Đang tải nhiệm vụ...</div>
   <div class="feed" id="feed"></div>
 
   <div class="zoom-box">
@@ -331,7 +341,7 @@
       rallyCd: 0, rallyBuff: 0,
       stance: "defend", targetId: null,
       rallyPos: { x: 5.2, y: 4.1 },
-      ended: false, shipAngle: 0, eventOpen: false,
+      ended: false, shipAngle: 0, eventOpen: false, questIdx: 0, recruitsTotal: 0,
     };
     buildings = [
       { id: "p_cap", team: "player", kind: "capital", name: "Thủ đô", x: 3, y: 4, hp: 950, maxHp: 950, alive: true },
@@ -375,7 +385,7 @@
       hp: d.hp * (team === "player" ? (1 + state.eraIdx * 0.12) : 1),
       maxHp: d.hp * (team === "player" ? (1 + state.eraIdx * 0.12) : 1),
       atk: d.atk * eraMult, range: d.range, speed: d.speed,
-      cd: 0, bob: rand() * 6.28, homeId, raiding: false,
+      cd: 0, cdMax: 0.9, bob: rand() * 6.28, homeId, raiding: false, facing: team === 'player' ? 1 : -1, hitFlash: 0,
     };
     units.push(u); return u;
   }
@@ -411,7 +421,7 @@
       addUnit("player", role, sx, sy);
       spawned++;
     }
-    if (spawned > 0) { sfx("build"); addToast(`Tuyển +${spawned} ${def.icon} ${def.label}`, "good"); updateHud(); }
+    if (spawned > 0) { state.recruitsTotal += spawned; sfx("build"); addToast(`Tuyển +${spawned} ${def.icon} ${def.label}`, "good"); updateHud(); }
   }
 
   function orderAttack(targetId) {
@@ -615,6 +625,7 @@
     for (const u of units) {
       if (u.hp <= 0) continue;
       u.cd = Math.max(0, u.cd - dt);
+      u.hitFlash = Math.max(0, (u.hitFlash || 0) - dt);
       u.bob += dt * 7;
 
       if (u.team === "player") {
@@ -671,6 +682,31 @@
           const home = buildings.find((b) => b.id === u.homeId && b.alive);
           if (home) moveToward(u, home.x, home.y, dt * 0.5);
         }
+      }
+    }
+
+    // Soft separation so armies fan out cleanly instead of stacking
+    for (let i = 0; i < units.length; i++) {
+      const a = units[i];
+      if (a.hp <= 0) continue;
+      for (let j = i + 1; j < units.length; j++) {
+        const b = units[j];
+        if (b.hp <= 0) continue;
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 > 0.0001 && d2 < 0.14) {
+          const d = Math.sqrt(d2);
+          const push = (0.37 - d) * 1.4 * dt;
+          const nx = (dx / d) * push, ny = (dy / d) * push;
+          a.x -= nx; a.y -= ny; b.x += nx; b.y += ny;
+        }
+      }
+    }
+
+    // Smoke on damaged castles/buildings (< 50% HP)
+    for (const b of buildings) {
+      if (b.alive && b.hp < b.maxHp * 0.5 && rand() < dt * 2.5) {
+        particles.push({ x: b.x + (rand() - 0.5) * 0.5, y: b.y + (rand() - 0.5) * 0.4, z: 22, vx: (rand() - 0.5) * 0.4, vy: -0.2, vz: 10 + rand() * 8, color: "#475569", life: 0.7 });
       }
     }
 
@@ -734,6 +770,7 @@
     const dx = tx - u.x, dy = ty - u.y, d = Math.hypot(dx, dy);
     if (d < 0.14) return;
     const step = u.speed * dt;
+    u.facing = (dx - dy) >= 0 ? 1 : -1;
     u.x = Math.max(0.2, Math.min(MAP - 1.2, u.x + (dx / d) * Math.min(step, d)));
     u.y = Math.max(0.2, Math.min(MAP - 1.2, u.y + (dy / d) * Math.min(step, d)));
   }
@@ -761,6 +798,7 @@
   function dealDamage(target, dmg, attackerTeam) {
     if (target.hp <= 0) return;
     target.hp -= dmg;
+    if (target.role) target.hitFlash = 0.09;
     burst(target.x, target.y, attackerTeam === "player" ? "#fde047" : "#ef4444", 3);
     floaters.push({ x: target.x, y: target.y, z: 22, text: `-${Math.round(dmg)}`, color: attackerTeam === "player" ? "#fde68a" : "#fca5a5", life: 0.65 });
     if (target.hp <= 0) {
@@ -896,6 +934,10 @@
       ctx.fillStyle = "#b45309"; ctx.beginPath(); ctx.moveTo(sx - 13 * s, sy - 13 * s); ctx.lineTo(sx, sy - 23 * s); ctx.lineTo(sx + 13 * s, sy - 13 * s); ctx.closePath(); ctx.fill();
     }
 
+    if (b.kind === "tower" || b.kind === "outpost") {
+      ctx.strokeStyle = "rgba(56,189,248,0.16)"; ctx.lineWidth = 1.2 * s;
+      ctx.beginPath(); ctx.ellipse(sx, sy, 4.8 * (TW / 2) * s * 0.72, 4.8 * (TH / 2) * s * 0.72, 0, 0, Math.PI * 2); ctx.stroke();
+    }
     const r = Math.max(0, b.hp / b.maxHp), bw = 36 * s, by = sy - (b.kind === "capital" || b.kind === "citadel" ? 90 : b.kind === "tribe" ? 68 : 42) * s;
     ctx.fillStyle = "rgba(0,0,0,0.65)"; ctx.fillRect(sx - bw / 2, by, bw, 5 * s);
     ctx.fillStyle = b.team === "player" ? "#22c55e" : "#ef4444"; ctx.fillRect(sx - bw / 2, by, bw * r, 5 * s);
@@ -906,12 +948,12 @@
   function drawUnit(u) {
     const baseElev = map[Math.round(u.y)]?.[Math.round(u.x)]?.elev || 6;
     const stride = Math.sin(u.bob * 1.4);
-    const swing = u.cd > 0.55 ? 1 : 0; // Attack lunge pose
+    const swing = Math.sin(Math.min(1, Math.max(0, u.cd / 0.85)) * Math.PI);
     const bob = Math.abs(stride) * 1.8;
     const [sx, sy] = toScreen(u.x, u.y, baseElev + bob);
     const s = zoom;
     const isPlayer = u.team === "player";
-    const bodyCol = isPlayer ? "#0f172a" : "#2b0a0a";
+    const bodyCol = (u.hitFlash > 0) ? "#ffffff" : (isPlayer ? "#0f172a" : "#2b0a0a");
     const accent = isPlayer
       ? (u.role === "commander" ? "#fbbf24" : u.role === "gatherer" ? "#eab308" : u.role === "cavalry" ? "#a855f7" : u.role === "archer" ? "#14b8a6" : "#38bdf8")
       : "#ef4444";
@@ -940,7 +982,7 @@
       const hipY = sy - 8 * sc;
       const shY = sy - 16 * sc;
       const headY = sy - 20.5 * sc;
-      const dir = isPlayer ? 1 : -1;
+      const dir = u.facing || (isPlayer ? 1 : -1);
 
       // Horse silhouette for cavalry
       if (u.role === "cavalry" || u.role === "enemy_cav") {
@@ -1089,8 +1131,13 @@
     for (const item of drawList) item.fn();
 
     for (const p of projectiles) {
+      const ptPrev = Math.max(0, p.t - 0.12);
+      const [sx0, sy0] = toScreen(p.sx + (p.tx - p.sx) * ptPrev, p.sy + (p.ty - p.sy) * ptPrev, 10 + Math.sin(ptPrev * Math.PI) * (p.aoe ? 55 : 28));
       const [sx, sy] = toScreen(p.sx + (p.tx - p.sx) * p.t, p.sy + (p.ty - p.sy) * p.t, 10 + Math.sin(p.t * Math.PI) * (p.aoe ? 55 : 28));
-      ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(sx, sy, (p.aoe ? 4.5 : 2.6) * zoom, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = p.color; ctx.lineWidth = (p.aoe ? 2.5 : 1.5) * zoom; ctx.globalAlpha = 0.55;
+      ctx.beginPath(); ctx.moveTo(sx0, sy0); ctx.lineTo(sx, sy); ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(sx, sy, (p.aoe ? 4.5 : 2.5) * zoom, 0, Math.PI * 2); ctx.fill();
     }
     for (const pt of particles) {
       const [sx, sy] = toScreen(pt.x, pt.y, pt.z);
@@ -1106,11 +1153,47 @@
     requestAnimationFrame(drawFrame);
   }
 
+  function calcPower(team) {
+    let p = 0;
+    for (const u of units) {
+      if (u.team !== team || u.hp <= 0 || u.role === "gatherer") continue;
+      p += u.hp * 0.45 + u.atk * 2.2;
+    }
+    return Math.round(p);
+  }
+
+  function checkQuests() {
+    const qBar = document.getElementById("questBar");
+    if (!qBar) return;
+    const tribesDown = buildings.filter((b) => b.id.startsWith("e_") && b.id !== "e_citadel" && (!b.alive || b.team === "player")).length;
+    const citAlive = buildings.find((b) => b.id === "e_citadel")?.alive;
+    const quests = [
+      { done: state.recruitsTotal >= 5, txt: `Tuyển thêm quân (${Math.min(5, state.recruitsTotal)}/5) → +80💰 +40⛓`, reward: () => { state.gold += 80; state.iron += 40; } },
+      { done: tribesDown >= 1, txt: `Hạ hoặc thu phục 1 Bộ lạc (${Math.min(1, tribesDown)}/1) → +120💰 +60🪵`, reward: () => { state.gold += 120; state.wood += 60; } },
+      { done: state.eraIdx >= 1, txt: `Nâng cấp Kỷ Trung Đại → +150💰 +80🪨`, reward: () => { state.gold += 150; state.stone += 80; } },
+      { done: !citAlive, txt: `Phá sập Pháo đài Địch → CHIẾN THẮNG!`, reward: () => {} },
+    ];
+    while (state.questIdx < quests.length && quests[state.questIdx].done) {
+      if (state.questIdx < quests.length - 1) {
+        quests[state.questIdx].reward();
+        addToast("🎯 Hoàn thành nhiệm vụ! Đã nhận thưởng!", "good");
+      }
+      state.questIdx++;
+    }
+    if (state.questIdx >= quests.length) {
+      qBar.innerHTML = "<b>🏆 Hoàn thành toàn bộ nhiệm vụ!</b>";
+    } else {
+      qBar.innerHTML = `<b>🎯 NV ${state.questIdx + 1}/${quests.length}:</b> ${quests[state.questIdx].txt}`;
+    }
+  }
+
   function updateHud() {
     document.getElementById("eraPill").textContent = ERAS[state.eraIdx].label;
-    document.getElementById("dayPill").textContent = `Ngày ${state.day} · v2.5`;
+    document.getElementById("dayPill").textContent = `Ngày ${state.day} · v2.6`;
     document.getElementById("popPill").textContent = `Dân ${playerUnits().length}/${state.maxPop}`;
+    document.getElementById("powerPill").textContent = `⚡ ${calcPower("player")} vs ${calcPower("enemy")}`;
     document.getElementById("raidPill").textContent = `Đột kích: ${state.nextRaidIn}d`;
+    checkQuests();
     document.getElementById("rFood").textContent = state.food;
     document.getElementById("rWood").textContent = state.wood;
     document.getElementById("rStone").textContent = state.stone;
@@ -1126,7 +1209,7 @@
       const unitBtns = ["gatherer", "soldier", "cavalry", "archer", "scout", "cannon", "commander"].map((r) => {
         const d = UNIT_DEFS[r];
         const locked = d.needEra && ERAS[state.eraIdx].id !== d.needEra;
-        return `<button class="btn ${r === "soldier" ? "blue" : r === "cavalry" ? "purple" : r === "cannon" || r === "commander" ? "gold" : ""}" data-spawn="${r}">${d.icon} ${d.label}${locked ? " 🔒" : ""}</button>`;
+        const cTxt = Object.values(d.cost).slice(0,2).join("/"); return `<button class="btn ${r === "soldier" ? "blue" : r === "cavalry" ? "purple" : r === "cannon" || r === "commander" ? "gold" : ""}" title="HP ${d.hp} · Công ${d.atk}" data-spawn="${r}">${d.icon} ${d.label} <small style="opacity:.75">(${d.atk}⚔)</small>${locked ? " 🔒" : ""}</button>`;
       }).join("");
       box.innerHTML = `<span class="hint">SL:</span>${multBtns}${unitBtns}<span class="hint">Giáo>Kỵ>Cung>Giáo</span>`;
       box.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => { spawnMult = Number(b.dataset.m); renderTabs(); });
