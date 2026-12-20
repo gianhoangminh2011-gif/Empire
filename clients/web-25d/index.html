@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <title>Empire Bots — 2.5D Chiến Thuật (v2.1)</title>
+  <title>Empire Bots — 2.5D Chiến Thuật (v2.3)</title>
   <style>
     :root {
       --bg: #07101c;
@@ -793,6 +793,15 @@
     capital: "./assets/castle_blue.png",
     citadel: "./assets/citadel_red.png",
     tribe: "./assets/tribe_camp.png",
+    soldier: "./assets/unit_soldier.png",
+    cavalry: "./assets/unit_cavalry.png",
+    archer: "./assets/unit_archer.png",
+    cannon: "./assets/unit_cannon.png",
+    commander: "./assets/unit_cavalry.png",
+    enemy_guard: "./assets/unit_soldier.png",
+    enemy_raider: "./assets/unit_soldier.png",
+    enemy_cav: "./assets/unit_cavalry.png",
+    enemy_archer: "./assets/unit_archer.png",
   })) {
     const img = new Image();
     img.src = src;
@@ -914,19 +923,32 @@
       ctx.strokeStyle = "rgba(251,191,36,0.45)"; ctx.lineWidth = 2 * s;
       ctx.beginPath(); ctx.ellipse(sx, sy, 16 * s, 8 * s, 0, 0, Math.PI * 2); ctx.stroke();
     }
-    ctx.fillStyle = def.color;
-    ctx.beginPath(); ctx.arc(sx, sy - 7 * s, (u.role === "commander" ? 7.5 : u.role === "cannon" ? 7 : u.role === "cavalry" || u.role === "enemy_cav" ? 6.5 : 5.5) * s, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = u.team === "player" ? "#f8fafc" : "#450a0a"; ctx.lineWidth = 1.2 * s; ctx.stroke();
-    if (u.role === "commander") {
-      ctx.fillStyle = "#fde047"; ctx.font = `${Math.max(10, Math.round(12 * s))}px system-ui`; ctx.textAlign = "center";
-      ctx.fillText("👑", sx, sy - 16 * s);
-    } else if (u.role === "cannon") {
-      ctx.fillStyle = "#18181b"; ctx.fillRect(sx - 2 * s, sy - 12 * s, 10 * s, 4 * s);
+    const uspr = SPRITES[u.role];
+    if (uspr && uspr.complete && uspr.naturalWidth > 0) {
+      // Subtle team ring under feet for instant friend-or-foe readability
+      ctx.strokeStyle = u.team === "player" ? "rgba(56,189,248,0.85)" : "rgba(239,68,68,0.9)";
+      ctx.lineWidth = 1.6 * s;
+      ctx.beginPath(); ctx.ellipse(sx, sy + bob * s, 8.5 * s, 4.2 * s, 0, 0, Math.PI * 2); ctx.stroke();
+
+      const h = (u.role === "commander" ? 42 : u.role === "cavalry" || u.role === "enemy_cav" ? 36 : u.role === "cannon" ? 26 : 31) * s;
+      const w = h * (uspr.naturalWidth / uspr.naturalHeight);
+      ctx.save();
+      if (u.team === "enemy") ctx.filter = "hue-rotate(140deg) saturate(1.5)";
+      ctx.drawImage(uspr, sx - w / 2, sy - h + 3 * s, w, h);
+      ctx.restore();
+      if (u.role === "commander") {
+        ctx.fillStyle = "#fde047"; ctx.font = `${Math.max(10, Math.round(13 * s))}px system-ui`; ctx.textAlign = "center";
+        ctx.fillText("👑", sx, sy - h - 2 * s);
+      }
+    } else {
+      ctx.fillStyle = def.color;
+      ctx.beginPath(); ctx.arc(sx, sy - 7 * s, 6 * s, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = u.team === "player" ? "#f8fafc" : "#450a0a"; ctx.lineWidth = 1.2 * s; ctx.stroke();
     }
     if (u.hp < u.maxHp) {
       const r = u.hp / u.maxHp;
-      ctx.fillStyle = "rgba(0,0,0,0.65)"; ctx.fillRect(sx - 6 * s, sy - 17 * s, 12 * s, 2.5 * s);
-      ctx.fillStyle = u.team === "player" ? "#4ade80" : "#f87171"; ctx.fillRect(sx - 6 * s, sy - 17 * s, 12 * s * r, 2.5 * s);
+      ctx.fillStyle = "rgba(0,0,0,0.65)"; ctx.fillRect(sx - 7 * s, sy - 38 * s, 14 * s, 3 * s);
+      ctx.fillStyle = u.team === "player" ? "#4ade80" : "#f87171"; ctx.fillRect(sx - 7 * s, sy - 38 * s, 14 * s * r, 3 * s);
     }
   }
 
