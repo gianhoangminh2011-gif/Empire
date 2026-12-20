@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <title>Empire Bots — 2.5D Chiến Thuật (v2.4)</title>
+  <title>Empire Bots — 2.5D Chiến Thuật (v2.5)</title>
   <style>
     :root {
       --bg: #07101c;
@@ -790,18 +790,9 @@
 
   const SPRITES = {};
   for (const [key, src] of Object.entries({
-    capital: "./assets/castle_blue.png?v=24",
-    citadel: "./assets/citadel_red.png?v=24",
-    tribe: "./assets/tribe_camp.png?v=24",
-    soldier: "./assets/unit_soldier.png?v=24",
-    cavalry: "./assets/unit_cavalry.png?v=24",
-    archer: "./assets/unit_archer.png?v=24",
-    cannon: "./assets/unit_cannon.png?v=24",
-    commander: "./assets/unit_cavalry.png?v=24",
-    enemy_guard: "./assets/unit_soldier.png?v=24",
-    enemy_raider: "./assets/unit_soldier.png?v=24",
-    enemy_cav: "./assets/unit_cavalry.png?v=24",
-    enemy_archer: "./assets/unit_archer.png?v=24",
+    capital: "./assets/castle_blue.png?v=25",
+    citadel: "./assets/citadel_red.png?v=25",
+    tribe: "./assets/tribe_camp.png?v=25",
   })) {
     const img = new Image();
     img.src = src;
@@ -914,41 +905,127 @@
 
   function drawUnit(u) {
     const baseElev = map[Math.round(u.y)]?.[Math.round(u.x)]?.elev || 6;
-    const bob = Math.abs(Math.sin(u.bob)) * 2.5;
+    const stride = Math.sin(u.bob * 1.4);
+    const swing = u.cd > 0.55 ? 1 : 0; // Attack lunge pose
+    const bob = Math.abs(stride) * 1.8;
     const [sx, sy] = toScreen(u.x, u.y, baseElev + bob);
-    const s = zoom, def = UNIT_DEFS[u.role];
-    ctx.fillStyle = "rgba(0,0,0,0.32)"; ctx.beginPath(); ctx.ellipse(sx, sy + bob * s, 6 * s, 3 * s, 0, 0, Math.PI * 2); ctx.fill();
+    const s = zoom;
+    const isPlayer = u.team === "player";
+    const bodyCol = isPlayer ? "#0f172a" : "#2b0a0a";
+    const accent = isPlayer
+      ? (u.role === "commander" ? "#fbbf24" : u.role === "gatherer" ? "#eab308" : u.role === "cavalry" ? "#a855f7" : u.role === "archer" ? "#14b8a6" : "#38bdf8")
+      : "#ef4444";
+    const scale = u.role === "commander" ? 1.28 : u.role === "cavalry" || u.role === "enemy_cav" ? 1.12 : 1.0;
+    const sc = s * scale;
 
+    // Ground shadow + crisp team indicator ring
+    ctx.fillStyle = "rgba(0,0,0,0.28)";
+    ctx.beginPath(); ctx.ellipse(sx, sy + bob * s, 7 * s, 3.2 * s, 0, 0, Math.PI * 2); ctx.fill();
     if (u.role === "commander") {
-      ctx.strokeStyle = "rgba(251,191,36,0.45)"; ctx.lineWidth = 2 * s;
-      ctx.beginPath(); ctx.ellipse(sx, sy, 16 * s, 8 * s, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = "rgba(251,191,36,0.65)"; ctx.lineWidth = 2 * s;
+      ctx.beginPath(); ctx.ellipse(sx, sy, 17 * s, 8.5 * s, 0, 0, Math.PI * 2); ctx.stroke();
     }
-    const uspr = SPRITES[u.role];
-    if (uspr && uspr.complete && uspr.naturalWidth > 0) {
-      // Subtle team ring under feet for instant friend-or-foe readability
-      ctx.strokeStyle = u.team === "player" ? "rgba(56,189,248,0.85)" : "rgba(239,68,68,0.9)";
-      ctx.lineWidth = 1.6 * s;
-      ctx.beginPath(); ctx.ellipse(sx, sy + bob * s, 8.5 * s, 4.2 * s, 0, 0, Math.PI * 2); ctx.stroke();
 
-      const h = (u.role === "commander" ? 50 : u.role === "cavalry" || u.role === "enemy_cav" ? 44 : u.role === "cannon" ? 32 : 38) * s;
-      const w = h * (uspr.naturalWidth / uspr.naturalHeight);
-      ctx.save();
-      if (u.team === "enemy") ctx.filter = "hue-rotate(140deg) saturate(1.5)";
-      ctx.drawImage(uspr, sx - w / 2, sy - h + 3 * s, w, h);
+    // Cannon vehicle (compact bronze barrel + wooden wheels)
+    if (u.role === "cannon") {
+      ctx.fillStyle = "#78350f"; ctx.fillRect(sx - 8 * s, sy - 7 * s, 16 * s, 4 * s);
+      ctx.fillStyle = "#b45309"; ctx.beginPath(); ctx.arc(sx - 4 * s, sy - 3 * s, 4.2 * s, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(sx + 4 * s, sy - 3 * s, 4.2 * s, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#d97706";
+      ctx.save(); ctx.translate(sx, sy - 9 * s); ctx.rotate(swing ? -0.32 : -0.18);
+      ctx.fillRect(-5 * s, -2.8 * s, 16 * s, 5.2 * s);
+      ctx.fillStyle = "#18181b"; ctx.fillRect(10 * s, -2.2 * s, 2.5 * s, 4 * s);
       ctx.restore();
-      if (u.role === "commander") {
-        ctx.fillStyle = "#fde047"; ctx.font = `${Math.max(10, Math.round(13 * s))}px system-ui`; ctx.textAlign = "center";
-        ctx.fillText("👑", sx, sy - h - 2 * s);
-      }
     } else {
-      ctx.fillStyle = def.color;
-      ctx.beginPath(); ctx.arc(sx, sy - 7 * s, 6 * s, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = u.team === "player" ? "#f8fafc" : "#450a0a"; ctx.lineWidth = 1.2 * s; ctx.stroke();
+      const hipY = sy - 8 * sc;
+      const shY = sy - 16 * sc;
+      const headY = sy - 20.5 * sc;
+      const dir = isPlayer ? 1 : -1;
+
+      // Horse silhouette for cavalry
+      if (u.role === "cavalry" || u.role === "enemy_cav") {
+        ctx.fillStyle = isPlayer ? "#78350f" : "#3f1d1d";
+        ctx.fillRect(sx - 9 * sc, hipY - 1 * sc, 18 * sc, 6 * sc);
+        ctx.strokeStyle = isPlayer ? "#451a03" : "#1c0a0a"; ctx.lineWidth = 2 * sc;
+        ctx.beginPath();
+        ctx.moveTo(sx - 6 * sc, hipY + 4 * sc); ctx.lineTo(sx - (6 + stride * 4) * sc, sy + 1 * sc);
+        ctx.moveTo(sx + 6 * sc, hipY + 4 * sc); ctx.lineTo(sx + (6 + stride * 4) * sc, sy + 1 * sc);
+        ctx.stroke();
+        // Horse head
+        ctx.fillStyle = isPlayer ? "#92400e" : "#4c1d1d";
+        ctx.beginPath(); ctx.arc(sx + dir * 10 * sc, hipY - 4 * sc, 3.6 * sc, 0, Math.PI * 2); ctx.fill();
+      } else {
+        // Animated walking stick legs
+        ctx.strokeStyle = bodyCol; ctx.lineWidth = 2.1 * sc; ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(sx, hipY); ctx.lineTo(sx - (3.5 + stride * 3.5) * sc, sy);
+        ctx.moveTo(sx, hipY); ctx.lineTo(sx + (3.5 + stride * 3.5) * sc, sy);
+        ctx.stroke();
+      }
+
+      // Flowing cape for commander
+      if (u.role === "commander") {
+        ctx.fillStyle = "#f59e0b";
+        ctx.beginPath();
+        ctx.moveTo(sx, shY);
+        ctx.lineTo(sx - dir * (10 + stride * 2) * sc, hipY + 4 * sc);
+        ctx.lineTo(sx - dir * 3 * sc, hipY + 5 * sc);
+        ctx.closePath(); ctx.fill();
+      }
+
+      // Stick torso + arms
+      ctx.strokeStyle = bodyCol; ctx.lineWidth = 2.5 * sc; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(sx, hipY); ctx.lineTo(sx, shY); ctx.stroke();
+
+      // Head + faction headband/helmet
+      ctx.fillStyle = bodyCol;
+      ctx.beginPath(); ctx.arc(sx, headY, 3.9 * sc, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = accent;
+      ctx.fillRect(sx - 3.6 * sc, headY - 2.6 * sc, 7.2 * sc, 2 * sc);
+
+      if (u.role === "commander") {
+        // Golden crown
+        ctx.fillStyle = "#fde047";
+        ctx.beginPath();
+        ctx.moveTo(sx - 3.5 * sc, headY - 3 * sc);
+        ctx.lineTo(sx - 2 * sc, headY - 7.5 * sc);
+        ctx.lineTo(sx, headY - 4.5 * sc);
+        ctx.lineTo(sx + 2 * sc, headY - 7.5 * sc);
+        ctx.lineTo(sx + 3.5 * sc, headY - 3 * sc);
+        ctx.closePath(); ctx.fill();
+      }
+
+      // Weapon arm by role (Stick War silhouettes!)
+      const reach = (swing ? 11 : 7) * sc * dir;
+      ctx.strokeStyle = bodyCol; ctx.lineWidth = 1.9 * sc;
+      ctx.beginPath(); ctx.moveTo(sx, shY + 1 * sc); ctx.lineTo(sx + reach, shY + (swing ? -2 : 2) * sc); ctx.stroke();
+
+      if (u.role === "archer" || u.role === "enemy_archer") {
+        ctx.strokeStyle = "#b45309"; ctx.lineWidth = 1.8 * sc;
+        ctx.beginPath();
+        ctx.arc(sx + dir * 7 * sc, shY, 6 * sc, isPlayer ? -1.1 : Math.PI - 1.1, isPlayer ? 1.1 : Math.PI + 1.1);
+        ctx.stroke();
+      } else if (u.role === "gatherer") {
+        ctx.strokeStyle = "#92400e"; ctx.lineWidth = 1.8 * sc;
+        ctx.beginPath(); ctx.moveTo(sx + reach, shY + 2 * sc); ctx.lineTo(sx + reach + dir * 4 * sc, shY - 7 * sc); ctx.stroke();
+      } else if (u.role === "cavalry" || u.role === "enemy_cav") {
+        ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 2 * sc;
+        ctx.beginPath(); ctx.moveTo(sx + dir * 2 * sc, shY + 2 * sc); ctx.lineTo(sx + dir * 20 * sc, shY - (swing ? 1 : 9) * sc); ctx.stroke();
+        ctx.fillStyle = accent;
+        ctx.beginPath(); ctx.moveTo(sx + dir * 16 * sc, shY - 6 * sc); ctx.lineTo(sx + dir * 10 * sc, shY - 4 * sc); ctx.lineTo(sx + dir * 15 * sc, shY - 1 * sc); ctx.closePath(); ctx.fill();
+      } else {
+        // Shield + spear/sword
+        ctx.fillStyle = accent;
+        ctx.beginPath(); ctx.arc(sx + dir * 4.5 * sc, shY + 3 * sc, 3.6 * sc, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 1.6 * sc;
+        ctx.beginPath(); ctx.moveTo(sx + dir * 6 * sc, shY + 4 * sc); ctx.lineTo(sx + reach + dir * (swing ? 9 : 4) * sc, shY - (swing ? 1 : 10) * sc); ctx.stroke();
+      }
     }
+
     if (u.hp < u.maxHp) {
       const r = u.hp / u.maxHp;
-      ctx.fillStyle = "rgba(0,0,0,0.65)"; ctx.fillRect(sx - 7 * s, sy - 38 * s, 14 * s, 3 * s);
-      ctx.fillStyle = u.team === "player" ? "#4ade80" : "#f87171"; ctx.fillRect(sx - 7 * s, sy - 38 * s, 14 * s * r, 3 * s);
+      ctx.fillStyle = "rgba(0,0,0,0.65)"; ctx.fillRect(sx - 7 * s, sy - 30 * sc, 14 * s, 2.8 * s);
+      ctx.fillStyle = isPlayer ? "#4ade80" : "#f87171"; ctx.fillRect(sx - 7 * s, sy - 30 * sc, 14 * s * r, 2.8 * s);
     }
   }
 
@@ -1031,7 +1108,7 @@
 
   function updateHud() {
     document.getElementById("eraPill").textContent = ERAS[state.eraIdx].label;
-    document.getElementById("dayPill").textContent = `Ngày ${state.day} · v2.4`;
+    document.getElementById("dayPill").textContent = `Ngày ${state.day} · v2.5`;
     document.getElementById("popPill").textContent = `Dân ${playerUnits().length}/${state.maxPop}`;
     document.getElementById("raidPill").textContent = `Đột kích: ${state.nextRaidIn}d`;
     document.getElementById("rFood").textContent = state.food;
