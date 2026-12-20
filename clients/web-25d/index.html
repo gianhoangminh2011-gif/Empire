@@ -788,6 +788,17 @@
   const ctx = canvas.getContext("2d");
   const miniCtx = document.getElementById("minimap").getContext("2d");
 
+  const SPRITES = {};
+  for (const [key, src] of Object.entries({
+    capital: "./assets/castle_blue.png",
+    citadel: "./assets/citadel_red.png",
+    tribe: "./assets/tribe_camp.png",
+  })) {
+    const img = new Image();
+    img.src = src;
+    SPRITES[key] = img;
+  }
+
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.floor(window.innerWidth * dpr);
@@ -850,7 +861,11 @@
     const s = zoom;
     ctx.fillStyle = "rgba(0,0,0,0.36)"; ctx.beginPath(); ctx.ellipse(sx, sy + 2 * s, 20 * s, 10 * s, 0, 0, Math.PI * 2); ctx.fill();
 
-    if (b.kind === "capital" || b.kind === "citadel") {
+    const spr = SPRITES[b.kind];
+    if (spr && spr.complete && spr.naturalWidth > 0) {
+      const sz = (b.kind === "tribe" ? 86 : 112) * s;
+      ctx.drawImage(spr, sx - sz / 2, sy - sz * 0.80, sz, sz);
+    } else if (b.kind === "capital" || b.kind === "citadel") {
       const wallCol = b.team === "player" ? "#e2e8f0" : "#57534e";
       const roofCol = b.team === "player" ? "#2563eb" : "#b91c1c";
       ctx.fillStyle = wallCol; ctx.fillRect(sx - 18 * s, sy - 24 * s, 36 * s, 24 * s);
@@ -881,7 +896,7 @@
       ctx.fillStyle = "#b45309"; ctx.beginPath(); ctx.moveTo(sx - 13 * s, sy - 13 * s); ctx.lineTo(sx, sy - 23 * s); ctx.lineTo(sx + 13 * s, sy - 13 * s); ctx.closePath(); ctx.fill();
     }
 
-    const r = Math.max(0, b.hp / b.maxHp), bw = 36 * s, by = sy - (b.kind === "capital" || b.kind === "citadel" ? 68 : 42) * s;
+    const r = Math.max(0, b.hp / b.maxHp), bw = 36 * s, by = sy - (b.kind === "capital" || b.kind === "citadel" ? 90 : b.kind === "tribe" ? 68 : 42) * s;
     ctx.fillStyle = "rgba(0,0,0,0.65)"; ctx.fillRect(sx - bw / 2, by, bw, 5 * s);
     ctx.fillStyle = b.team === "player" ? "#22c55e" : "#ef4444"; ctx.fillRect(sx - bw / 2, by, bw * r, 5 * s);
     ctx.fillStyle = "#f8fafc"; ctx.font = `bold ${Math.max(9, Math.round(10 * s))}px system-ui`; ctx.textAlign = "center";
