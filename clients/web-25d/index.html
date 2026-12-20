@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <title>Empire Bots — 2.5D Chiến Thuật (v2.3)</title>
+  <title>Empire Bots — 2.5D Chiến Thuật (v2.4)</title>
   <style>
     :root {
       --bg: #07101c;
@@ -790,18 +790,18 @@
 
   const SPRITES = {};
   for (const [key, src] of Object.entries({
-    capital: "./assets/castle_blue.png",
-    citadel: "./assets/citadel_red.png",
-    tribe: "./assets/tribe_camp.png",
-    soldier: "./assets/unit_soldier.png",
-    cavalry: "./assets/unit_cavalry.png",
-    archer: "./assets/unit_archer.png",
-    cannon: "./assets/unit_cannon.png",
-    commander: "./assets/unit_cavalry.png",
-    enemy_guard: "./assets/unit_soldier.png",
-    enemy_raider: "./assets/unit_soldier.png",
-    enemy_cav: "./assets/unit_cavalry.png",
-    enemy_archer: "./assets/unit_archer.png",
+    capital: "./assets/castle_blue.png?v=24",
+    citadel: "./assets/citadel_red.png?v=24",
+    tribe: "./assets/tribe_camp.png?v=24",
+    soldier: "./assets/unit_soldier.png?v=24",
+    cavalry: "./assets/unit_cavalry.png?v=24",
+    archer: "./assets/unit_archer.png?v=24",
+    cannon: "./assets/unit_cannon.png?v=24",
+    commander: "./assets/unit_cavalry.png?v=24",
+    enemy_guard: "./assets/unit_soldier.png?v=24",
+    enemy_raider: "./assets/unit_soldier.png?v=24",
+    enemy_cav: "./assets/unit_cavalry.png?v=24",
+    enemy_archer: "./assets/unit_archer.png?v=24",
   })) {
     const img = new Image();
     img.src = src;
@@ -930,7 +930,7 @@
       ctx.lineWidth = 1.6 * s;
       ctx.beginPath(); ctx.ellipse(sx, sy + bob * s, 8.5 * s, 4.2 * s, 0, 0, Math.PI * 2); ctx.stroke();
 
-      const h = (u.role === "commander" ? 42 : u.role === "cavalry" || u.role === "enemy_cav" ? 36 : u.role === "cannon" ? 26 : 31) * s;
+      const h = (u.role === "commander" ? 50 : u.role === "cavalry" || u.role === "enemy_cav" ? 44 : u.role === "cannon" ? 32 : 38) * s;
       const w = h * (uspr.naturalWidth / uspr.naturalHeight);
       ctx.save();
       if (u.team === "enemy") ctx.filter = "hue-rotate(140deg) saturate(1.5)";
@@ -1031,7 +1031,7 @@
 
   function updateHud() {
     document.getElementById("eraPill").textContent = ERAS[state.eraIdx].label;
-    document.getElementById("dayPill").textContent = `Ngày ${state.day}`;
+    document.getElementById("dayPill").textContent = `Ngày ${state.day} · v2.4`;
     document.getElementById("popPill").textContent = `Dân ${playerUnits().length}/${state.maxPop}`;
     document.getElementById("raidPill").textContent = `Đột kích: ${state.nextRaidIn}d`;
     document.getElementById("rFood").textContent = state.food;
