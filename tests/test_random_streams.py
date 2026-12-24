@@ -46,6 +46,11 @@ class TestRandomStreams(unittest.TestCase):
         self.assertEqual(crisis_1, crisis_direct)
         self.assertNotEqual(bot_a, crisis_direct)
 
+    def test_seed_type_is_encoded_distinctly(self) -> None:
+        v_int, _ = RandomStreams(seed=42).next_u64("world.bot_spawn")
+        v_str, _ = RandomStreams(seed="42").next_u64("world.bot_spawn")
+        self.assertNotEqual(v_int, v_str)
+
     def test_length_prefixed_framing_avoids_delimiter_collision(self) -> None:
         v_a, _ = RandomStreams(seed="a:1", stream_cursors=(("b", 2),)).next_u64("b")
         v_b, _ = RandomStreams(seed="a", stream_cursors=(("1:b", 2),)).next_u64("1:b")

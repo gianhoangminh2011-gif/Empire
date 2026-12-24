@@ -1,8 +1,9 @@
 """Immutable, counter-based, JSON-safe deterministic PRNG streams for Empire.
 
-Every draw hashes `(seed, stream_name, cursor)` with BLAKE2b (length-prefixed
-framing to avoid delimiter collisions), advances only that stream's cursor, and
-returns `(value, updated_streams)` without mutating existing state.
+Every draw hashes `(seed_type, seed, stream_name, cursor)` with BLAKE2b
+(length-prefixed framing to avoid delimiter and type collisions), advances only
+that stream's cursor, and returns `(value, updated_streams)` without mutating
+existing state.
 """
 
 from __future__ import annotations
@@ -23,8 +24,13 @@ def _encode_field(value: str) -> bytes:
     return f"{len(raw)}:".encode("ascii") + raw
 
 
-def _blake2b_u64(seed: str, stream_name: str, cursor: int) -> int:
-    payload = _encode_field(seed) + _encode_field(stream_name) + _encode_field(str(cursor))
+def _encode_seed(seed: str | int) -> bytes:
+    seed_type = "int" if isinstance(seed, int) else "str"
+    return _encode_field(seed_type) + _encode_field(str(seed))
+
+
+def _blake2b_u64(seed: str | int, stream_name: str, cursor: int) -> int:
+    payload = _encode_seed(seed) + _encode_field(stream_name) + _encode_field(str(cursor))
     digest = blake2b(payload, digest_size=8).digest()
     return int.from_bytes(digest, "big", signed=False)
 
@@ -96,7 +102,7 @@ class RandomStreams:
     def next_u64(self, stream_name: str) -> tuple[int, RandomStreams]:
         """Return an unsigned 64-bit integer in `[0, 2**64)` and updated state."""
         cur = self.cursor(stream_name)
-        value = _blake2b_u64(str(self.seed), stream_name, cur)
+        value = _blake2b_u64(self.seed, stream_name, cur)
         return value, self._with_cursor(stream_name, cur + 1)
 
     def next_int(self, stream_name: str, upper_bound: int) -> tuple[int, RandomStreams]:
@@ -110,9 +116,8 @@ class RandomStreams:
 
         cur = self.cursor(stream_name)
         limit = (_U64_MOD // upper_bound) * upper_bound
-        seed_str = str(self.seed)
         while True:
-            raw = _blake2b_u64(seed_str, stream_name, cur)
+            raw = _blake2b_u64(self.seed, stream_name, cur)
             cur += 1
             if raw < limit:
                 return raw % upper_bound, self._with_cursor(stream_name, cur)
