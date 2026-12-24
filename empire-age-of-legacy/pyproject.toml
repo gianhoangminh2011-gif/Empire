@@ -1,0 +1,17 @@
+[project]
+name = "empire-age-of-legacy"
+version = "0.1.0"
+description = "EMPIRE: AGE OF LEGACY — deterministic Python simulation foundation (EAL-FOUNDATION-001)"
+requires-python = ">=3.11"
+
+[project.optional-dependencies]
+api = ["fastapi", "uvicorn[standard]", "pydantic>=2", "sqlalchemy", "alembic"]
+science = ["numpy", "scipy", "pandas", "networkx", "ortools", "numba", "mesa"]
+dev = ["pytest", "hypothesis", "httpx", "ruff", "mypy"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
