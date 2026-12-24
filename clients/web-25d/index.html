@@ -3,26 +3,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-  <meta name="theme-color" content="#0d1321" />
-  <title>EMPIRE: Age of Legacy</title>
+  <meta name="theme-color" content="#2d5a34" />
+  <title>EMPIRE: Crown &amp; Blade</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --panel: #131c31;
-      --panel-2: #1a2540;
-      --border: rgba(212, 175, 55, 0.24);
-      --border-soft: rgba(148, 163, 184, 0.16);
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --gold: #e5b84b;
-      --gold-dim: #b58d2e;
-      --blue: #3b82f6;
-      --red: #ef4444;
-      --green: #10b981;
-      --cyan: #38bdf8;
-      --amber: #f59e0b;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --gold: #fbbf24;
+      --gold-dark: #b45309;
+      --ink: #0f172a;
+      --cream: #fef3c7;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -33,1465 +23,1564 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: var(--bg);
-      color: var(--text);
+      background: #234729;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       user-select: none;
-    }
-
-    #app {
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-      height: 100%;
-      padding-top: var(--safe-top);
-      padding-bottom: var(--safe-bottom);
-    }
-
-    /* Top bar */
-    .topbar {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding: 8px 10px 7px;
-      background: linear-gradient(180deg, #10182b 0%, #0d1424 100%);
-      border-bottom: 1px solid var(--border);
-      z-index: 10;
-    }
-
-    .topbar-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .brand-badge {
-      width: 28px;
-      height: 28px;
-      border-radius: 7px;
-      background: linear-gradient(135deg, #243b6b, #111c36);
-      border: 1px solid var(--gold);
-      display: grid;
-      place-items: center;
-      color: var(--gold);
-      font-weight: 800;
-      font-size: 13px;
-      flex-shrink: 0;
-    }
-
-    .brand-text {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.1;
-      min-width: 0;
-    }
-
-    .brand-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--gold);
-      letter-spacing: 0.4px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .brand-sub {
-      font-size: 10px;
-      color: var(--muted);
-    }
-
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .btn-mini {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border-soft);
-      border-radius: 8px;
-      padding: 6px 9px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-mini:active { transform: scale(0.96); }
-
-    .btn-turn {
-      background: linear-gradient(180deg, #e5b84b 0%, #b58d2e 100%);
-      color: #0b1120;
-      border: none;
-      border-radius: 9px;
-      padding: 7px 12px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 2px 10px rgba(229, 184, 75, 0.25);
-    }
-
-    .btn-turn:active { transform: scale(0.96); }
-
-    .res-strip {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 4px;
-    }
-
-    .res-chip {
-      background: rgba(26, 37, 64, 0.85);
-      border: 1px solid var(--border-soft);
-      border-radius: 7px;
-      padding: 4px 4px;
-      text-align: center;
-      line-height: 1.15;
-    }
-
-    .res-chip .k {
-      display: block;
-      font-size: 9px;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
-
-    .res-chip .v {
-      font-size: 11px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .res-chip .d {
-      font-size: 9px;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .pos { color: #34d399; }
-    .neg { color: #f87171; }
-    .neu { color: var(--muted); }
-
-    /* Main stage */
-    .stage {
-      position: relative;
-      flex: 1;
-      min-height: 0;
-      overflow: hidden;
-      background: radial-gradient(circle at 50% 40%, #152238 0%, #090f1d 100%);
-    }
-
-    #map-canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
       touch-action: none;
     }
 
-    .map-overlay {
-      position: absolute;
-      left: 8px;
-      right: 8px;
-      bottom: 8px;
-      pointer-events: none;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 8px;
-    }
-
-    .tile-card {
-      pointer-events: auto;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 8px 10px;
-      max-width: 74%;
-      backdrop-filter: blur(6px);
-      font-size: 11px;
-      line-height: 1.35;
-    }
-
-    .tile-card strong { color: var(--gold); font-size: 12px; }
-
-    .map-legend {
-      pointer-events: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid var(--border-soft);
-      border-radius: 9px;
-      padding: 5px 7px;
-      font-size: 10px;
-      color: var(--muted);
-    }
-
-    .dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      margin-right: 4px;
-      vertical-align: middle;
-    }
-
-    /* Drawer panel for non-map tabs */
-    .drawer {
-      position: absolute;
+    #game {
+      position: fixed;
       inset: 0;
-      background: rgba(11, 17, 32, 0.97);
-      overflow-y: auto;
-      padding: 12px;
-      display: none;
-      z-index: 8;
+      width: 100%;
+      height: 100%;
+      display: block;
     }
 
-    .drawer.open { display: block; }
-
-    .sec-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--gold);
-      margin: 0 0 8px;
+    /* Top HUD */
+    .hud-top {
+      position: fixed;
+      top: calc(var(--safe-top) + 8px);
+      left: 10px;
+      right: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-    }
-
-    .stat-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-
-    .stat-box {
-      background: var(--panel);
-      border: 1px solid var(--border-soft);
-      border-radius: 10px;
-      padding: 8px;
-      text-align: center;
-    }
-
-    .stat-box .lbl { font-size: 10px; color: var(--muted); }
-    .stat-box .val { font-size: 16px; font-weight: 800; margin-top: 2px; }
-
-    .card-list {
-      display: flex;
-      flex-direction: column;
+      pointer-events: none;
+      z-index: 10;
       gap: 8px;
-      padding-bottom: 18px;
     }
 
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border-soft);
-      border-radius: 11px;
-      padding: 10px;
+    .hud-group {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 10px;
-    }
-
-    .card.active { border-color: var(--gold); }
-    .card.done { border-color: rgba(16, 185, 129, 0.45); opacity: 0.9; }
-
-    .card-info { min-width: 0; flex: 1; }
-    .card-title { font-size: 13px; font-weight: 700; color: var(--text); }
-    .card-desc { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
-    .card-meta { font-size: 10px; color: var(--cyan); margin-top: 4px; font-weight: 600; }
-
-    .btn-act {
-      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 7px 11px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .btn-act.gold {
-      background: linear-gradient(180deg, #e5b84b 0%, #b58d2e 100%);
-      color: #0b1120;
-    }
-
-    .btn-act.danger {
-      background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%);
-    }
-
-    .btn-act.green {
-      background: linear-gradient(180deg, #059669 0%, #047857 100%);
-    }
-
-    .btn-act:disabled {
-      opacity: 0.4;
-      cursor: default;
-    }
-
-    .row-btns {
-      display: flex;
       gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 6px;
+      pointer-events: auto;
     }
 
     .pill {
-      display: inline-block;
-      padding: 2px 7px;
+      background: rgba(15, 23, 42, 0.82);
+      color: #f8fafc;
+      border: 2px solid rgba(251, 191, 36, 0.65);
       border-radius: 999px;
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-    }
-
-    .pill.peace { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
-    .pill.trade { background: rgba(16, 185, 129, 0.16); color: #34d399; }
-    .pill.alliance { background: rgba(229, 184, 75, 0.18); color: #e5b84b; }
-    .pill.war { background: rgba(239, 68, 68, 0.18); color: #f87171; }
-
-    .log-item {
-      background: var(--panel);
-      border-left: 3px solid var(--gold-dim);
-      border-radius: 7px;
-      padding: 7px 9px;
-      font-size: 11px;
-      line-height: 1.35;
-    }
-
-    .log-item .t { color: var(--gold); font-weight: 700; margin-right: 6px; }
-    .log-item.war { border-left-color: var(--red); }
-    .log-item.npc { border-left-color: var(--cyan); }
-    .log-item.tech { border-left-color: var(--green); }
-
-    .progress {
-      height: 6px;
-      background: #0b1120;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 5px;
-    }
-
-    .progress > div {
-      height: 100%;
-      background: linear-gradient(90deg, var(--gold-dim), var(--gold));
-    }
-
-    /* Bottom nav */
-    .navbar {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      background: #0f172a;
-      border-top: 1px solid var(--border);
-      z-index: 12;
-    }
-
-    .nav-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 8px 4px 7px;
-      font-size: 10px;
-      font-weight: 600;
-      display: flex;
-      flex-direction: column;
+      padding: 5px 11px;
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
       align-items: center;
-      gap: 2px;
-      cursor: pointer;
+      gap: 5px;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+      font-variant-numeric: tabular-nums;
     }
 
-    .nav-btn .ico { font-size: 15px; line-height: 1; }
-    .nav-btn.active { color: var(--gold); background: rgba(229, 184, 75, 0.08); }
+    .pill.hp { border-color: rgba(239, 68, 68, 0.85); }
+    .pill.wave { border-color: rgba(56, 189, 248, 0.85); }
 
-    /* Modal */
-    .modal-bg {
+    .btn-icon {
+      background: rgba(15, 23, 42, 0.82);
+      color: #fef3c7;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-radius: 50%;
+      width: 34px;
+      height: 34px;
+      font-size: 15px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .btn-icon:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.35); }
+
+    /* Bottom Action HUD */
+    .hud-bottom {
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: calc(var(--safe-bottom) + 10px);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+      z-index: 10;
+      gap: 8px;
+    }
+
+    .stance-bar {
+      display: flex;
+      gap: 5px;
+      pointer-events: auto;
+    }
+
+    .btn-stance {
+      background: rgba(15, 23, 42, 0.84);
+      color: #cbd5e1;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.38);
+      line-height: 1.1;
+      text-align: center;
+    }
+
+    .btn-stance.active {
+      background: #1d4ed8;
+      color: #fff;
+      border-color: #93c5fd;
+    }
+
+    .btn-stance:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.35); }
+
+    .btn-primary {
+      pointer-events: auto;
+      background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 100%);
+      color: #0f172a;
+      border: 2.5px solid #451a03;
+      border-radius: 14px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #78350f, 0 6px 18px rgba(0, 0, 0, 0.4);
+      letter-spacing: 0.3px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary:active { transform: translateY(3px); box-shadow: 0 1px 0 #78350f; }
+
+    .btn-primary.rally {
+      background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
+      color: #fff;
+      border-color: #1e3a8a;
+      box-shadow: 0 4px 0 #1e3a8a, 0 6px 18px rgba(0, 0, 0, 0.4);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      filter: grayscale(0.4);
+    }
+
+    /* Slot popup card */
+    .slot-card {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(var(--safe-bottom) + 70px);
+      background: rgba(15, 23, 42, 0.94);
+      border: 2.5px solid var(--gold);
+      border-radius: 16px;
+      padding: 10px 14px;
+      color: #f8fafc;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      z-index: 15;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      max-width: calc(100% - 24px);
+    }
+
+    .slot-card.open { display: flex; }
+
+    .slot-meta { line-height: 1.25; }
+    .slot-meta .name { font-size: 14px; font-weight: 900; color: var(--gold); }
+    .slot-meta .desc { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
+
+    .btn-buy {
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      color: #022c22;
+      border: 2px solid #064e3b;
+      border-radius: 11px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 3px 0 #064e3b;
+    }
+
+    .btn-buy:disabled {
+      background: #475569;
+      color: #cbd5e1;
+      border-color: #1e293b;
+      box-shadow: 0 2px 0 #1e293b;
+    }
+
+    /* Overlay Screens */
+    .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.78);
+      background: rgba(9, 18, 12, 0.56);
+      backdrop-filter: blur(3px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
-      z-index: 40;
+      z-index: 30;
+      padding: 20px;
     }
 
-    .modal-bg.open { display: flex; }
+    .overlay.open { display: flex; }
 
-    .modal {
+    .card-modal {
       width: 100%;
-      max-width: 390px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
+      max-width: 340px;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border: 3px solid var(--gold);
+      border-radius: 22px;
+      padding: 22px 18px 18px;
+      text-align: center;
+      color: #f8fafc;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .card-modal h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--gold);
+      letter-spacing: 0.6px;
+      text-shadow: 0 2px 0 #000;
+    }
+
+    .card-modal .sub {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin: 6px 0 16px;
+      line-height: 1.4;
+    }
+
+    .modal-btns {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-height: 86vh;
-      overflow-y: auto;
     }
 
-    .modal h3 { margin: 0; color: var(--gold); font-size: 15px; }
-
-    .input {
+    .modal-btns .btn-primary {
+      justify-content: center;
       width: 100%;
-      background: #0b1120;
-      color: var(--text);
-      border: 1px solid var(--border-soft);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 12px;
+      padding: 13px;
+      font-size: 15px;
     }
 
-    textarea.input {
-      min-height: 92px;
-      font-family: ui-monospace, monospace;
-      font-size: 10px;
-      resize: vertical;
-    }
-
-    .toast {
+    .banner {
       position: fixed;
-      top: calc(var(--safe-top) + 12px);
+      top: calc(var(--safe-top) + 56px);
       left: 50%;
       transform: translateX(-50%);
-      background: #1e293b;
-      color: var(--text);
-      border: 1px solid var(--gold);
+      background: rgba(15, 23, 42, 0.88);
+      color: var(--gold);
+      border: 2px solid var(--gold);
       border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 11px;
-      font-weight: 600;
-      z-index: 50;
-      opacity: 0;
+      padding: 5px 14px;
+      font-size: 12px;
+      font-weight: 800;
       pointer-events: none;
-      transition: opacity 0.2s ease;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      z-index: 12;
+      white-space: nowrap;
     }
 
-    .toast.show { opacity: 1; }
+    .banner.show { opacity: 1; }
   </style>
 </head>
 <body>
-<div id="app">
-  <header class="topbar">
-    <div class="topbar-row">
-      <div class="brand">
-        <div class="brand-badge">E</div>
-        <div class="brand-text">
-          <span class="brand-title">EMPIRE: AGE OF LEGACY</span>
-          <span class="brand-sub" id="sub-status">Lượt 1 · Auralis · Seed 12345</span>
-        </div>
-      </div>
-      <div class="top-actions">
-        <button class="btn-mini" id="btn-menu">Menu</button>
-        <button class="btn-turn" id="btn-next-turn">Qua lượt</button>
-      </div>
-    </div>
-    <div class="res-strip" id="res-strip"></div>
-  </header>
+<canvas id="game"></canvas>
 
-  <main class="stage">
-    <canvas id="map-canvas"></canvas>
-    <div class="map-overlay" id="map-overlay">
-      <div class="tile-card" id="tile-card">Chạm vào một ô hex để xem địa hình, thành trì hoặc NPC.</div>
-      <div class="map-legend">
-        <div><span class="dot" style="background:#3b82f6"></span>Auralis</div>
-        <div><span class="dot" style="background:#ef4444"></span>Varkhan</div>
-        <div><span class="dot" style="background:#10b981"></span>Elyndor</div>
-        <div><span class="dot" style="background:#e5b84b"></span>NPC</div>
-      </div>
-    </div>
-
-    <section class="drawer" id="drawer-build"></section>
-    <section class="drawer" id="drawer-tech"></section>
-    <section class="drawer" id="drawer-diplo"></section>
-    <section class="drawer" id="drawer-log"></section>
-  </main>
-
-  <nav class="navbar">
-    <button class="nav-btn active" data-tab="map"><span class="ico">🗺️</span>Bản đồ</button>
-    <button class="nav-btn" data-tab="build"><span class="ico">🏛️</span>Xây dựng</button>
-    <button class="nav-btn" data-tab="tech"><span class="ico">📜</span>Công nghệ</button>
-    <button class="nav-btn" data-tab="diplo"><span class="ico">🤝</span>Ngoại giao</button>
-    <button class="nav-btn" data-tab="log"><span class="ico">📖</span>Sử ký</button>
-  </nav>
+<div class="hud-top">
+  <div class="hud-group">
+    <div class="pill" id="pill-gold">🪙 45</div>
+    <div class="pill hp" id="pill-hp">🏰 100</div>
+  </div>
+  <div class="hud-group">
+    <div class="pill wave" id="pill-wave">Ngày 1/5</div>
+    <button class="btn-icon" id="btn-mute" aria-label="Âm thanh">🔊</button>
+  </div>
 </div>
 
-<div class="modal-bg" id="modal-menu">
-  <div class="modal">
-    <h3>Chiến dịch & Deterministic Replay</h3>
-    <div style="font-size:11px;color:var(--muted)" id="replay-info"></div>
-    <label style="font-size:11px;color:var(--muted)">Seed chiến dịch mới</label>
-    <input class="input" id="input-seed" type="number" value="12345" />
-    <div class="row-btns">
-      <button class="btn-act gold" id="btn-new-game">Chơi mới</button>
-      <button class="btn-act" id="btn-save-local">Lưu máy</button>
-      <button class="btn-act" id="btn-load-local">Tải lại</button>
-      <button class="btn-act green" id="btn-verify-replay">Kiểm tra Replay</button>
+<div class="banner" id="banner">Chạm ô đất để xây — Chạm đất trống để di chuyển Tướng</div>
+
+<div class="slot-card" id="slot-card">
+  <div class="slot-meta">
+    <div class="name" id="slot-name"></div>
+    <div class="desc" id="slot-desc"></div>
+  </div>
+  <button class="btn-buy" id="btn-buy"></button>
+</div>
+
+<div class="hud-bottom">
+  <div class="stance-bar" id="stance-bar">
+    <button class="btn-stance active" data-stance="charge">⚔️<br/>CÔNG</button>
+    <button class="btn-stance" data-stance="guard">🛡️<br/>THỦ</button>
+    <button class="btn-stance" data-stance="retreat">↩️<br/>RÚT</button>
+  </div>
+  <button class="btn-primary" id="btn-action">⚔️ ĐÊM 1</button>
+</div>
+
+<div class="overlay open" id="overlay-title">
+  <div class="card-modal">
+    <h1>👑 EMPIRE</h1>
+    <div class="sub">
+      Ban ngày thu vàng &amp; xây phòng tuyến.<br/>
+      Ban đêm cưỡi Tướng chỉ huy quân phá sóng địch.<br/>
+      <span id="best-score" style="color:#fbbf24;font-weight:700"></span>
     </div>
-    <label style="font-size:11px;color:var(--muted)">Xuất / Nhập JSON (gồm seed, cursor, command log)</label>
-    <textarea class="input" id="json-box" placeholder="Bấm Xuất JSON hoặc dán JSON save vào đây..."></textarea>
-    <div class="row-btns">
-      <button class="btn-act" id="btn-export-json">Xuất JSON</button>
-      <button class="btn-act" id="btn-import-json">Nhập JSON</button>
-      <button class="btn-mini" id="btn-close-modal" style="margin-left:auto">Đóng</button>
+    <div class="modal-btns">
+      <button class="btn-primary" id="btn-play-campaign">⚔️ CHƠI CHIẾN DỊCH (5 ĐÊM)</button>
+      <button class="btn-primary rally" id="btn-play-endless">🔥 SINH TỒN VÔ TẬN</button>
     </div>
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="overlay" id="overlay-end">
+  <div class="card-modal">
+    <h1 id="end-title">CHIẾN THẮNG!</h1>
+    <div class="sub" id="end-sub"></div>
+    <div class="modal-btns">
+      <button class="btn-primary" id="btn-restart">↻ CHƠI LẠI</button>
+      <button class="btn-primary rally" id="btn-continue-endless" style="display:none">🔥 TIẾP TỤC VÔ TẬN</button>
+    </div>
+  </div>
+</div>
 
 <script>
 (() => {
   "use strict";
 
-  const SAVE_KEY = "eal_4x_save_v1";
-  const MAP_COLS = 13;
-  const MAP_ROWS = 9;
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
 
-  const FACTIONS = {
-    auralis: { id: "auralis", name: "Auralis", color: "#3b82f6", tint: "rgba(59,130,246,0.22)", capital: [2, 4] },
-    varkhan: { id: "varkhan", name: "Varkhan", color: "#ef4444", tint: "rgba(239,68,68,0.22)", capital: [10, 2] },
-    elyndor: { id: "elyndor", name: "Elyndor", color: "#10b981", tint: "rgba(16,185,129,0.22)", capital: [9, 6] }
-  };
-
-  const TERRAIN = {
-    plains:   { label: "Đồng bằng", color: "#2d4c3b", stroke: "#3f6a52", food: 2, wood: 0, stone: 0, iron: 0, gold: 1 },
-    forest:   { label: "Rừng rậm",  color: "#1e3d34", stroke: "#2f5d4e", food: 1, wood: 2, stone: 0, iron: 0, gold: 0 },
-    hills:    { label: "Đồi núi",   color: "#4a4337", stroke: "#685e4d", food: 0, wood: 0, stone: 2, iron: 1, gold: 1 },
-    mountain: { label: "Núi cao",   color: "#33394a", stroke: "#525b73", food: 0, wood: 0, stone: 1, iron: 2, gold: 0 },
-    desert:   { label: "Sa mạc",    color: "#5b4a32", stroke: "#7a6445", food: 0, wood: 0, stone: 1, iron: 0, gold: 2 },
-    water:    { label: "Biển",      color: "#16304d", stroke: "#244c78", food: 1, wood: 0, stone: 0, iron: 0, gold: 1 }
-  };
-
-  const BUILDINGS = [
-    { id: "farm",    name: "Nông trại",    desc: "+14 Lương/lượt",                cost: { wood: 25, gold: 15 }, yield: { food: 14 }, health: 3 },
-    { id: "lumber",  name: "Xưởng gỗ",     desc: "+10 Gỗ/lượt",                   cost: { food: 15, gold: 20 }, yield: { wood: 10 }, prod: 2 },
-    { id: "quarry",  name: "Mỏ đá",        desc: "+8 Đá/lượt",                    cost: { wood: 30, gold: 25 }, yield: { stone: 8 }, prod: 3 },
-    { id: "mine",    name: "Mỏ sắt",       desc: "+6 Sắt/lượt",                   cost: { wood: 35, stone: 20, gold: 30 }, yield: { iron: 6 }, prod: 3 },
-    { id: "market",  name: "Chợ thương",   desc: "+16 Vàng/lượt, spawn thương nhân", cost: { wood: 35, stone: 15 }, yield: { gold: 16 }, econ: 5 },
-    { id: "library", name: "Thư viện",     desc: "+10 Tri thức/lượt, spawn học giả", cost: { wood: 30, stone: 25, gold: 35 }, yield: { knowledge: 10 }, edu: 6 },
-    { id: "granary", name: "Kho lương",    desc: "+6 Lương & +12% ổn định dân",   cost: { wood: 30, stone: 20 }, yield: { food: 6 }, health: 6, just: 4 },
-    { id: "barracks",name: "Trại lính",    desc: "+12 Quân lực, spawn dân quân",  cost: { wood: 35, stone: 25, iron: 10, gold: 30 }, yield: {}, power: 12, sec: 6 }
-  ];
-
-  const TECHS = [
-    { id: "agriculture", name: "Nông nghiệp",  cost: 35,  desc: "+25% sản lượng Lương",            bonus: { foodPct: 25 } },
-    { id: "masonry",     name: "Kỹ thuật đá",  cost: 45,  desc: "+25% Đá & +8% Hài lòng",          bonus: { stonePct: 25, satFlat: 8 } },
-    { id: "bronze",      name: "Đúc đồng",     cost: 60,  desc: "+15 Quân lực & +2 Sắt/lượt",      bonus: { powerFlat: 15, ironFlat: 2 } },
-    { id: "currency",    name: "Tiền tệ",      cost: 75,  desc: "+30% Vàng & +10% hiệu quả thuế",  bonus: { goldPct: 30 } },
-    { id: "navigation",  name: "Hàng hải",     cost: 85,  desc: "+10 Vàng/lượt & mở rộng giao thương", bonus: { goldFlat: 10 } },
-    { id: "governance",  name: "Quản trị",     cost: 100, desc: "+10 Hài lòng & +20 dân tối đa",   bonus: { satFlat: 10, popCap: 20 } },
-    { id: "steel",       name: "Luyện thép",   cost: 130, desc: "+30 Quân lực",                    bonus: { powerFlat: 30 } },
-    { id: "academy",     name: "Học viện",     cost: 150, desc: "+40% Tri thức",                   bonus: { knowPct: 40 } }
-  ];
-
-  const NPC_LABELS = {
-    merchant: "Thương nhân",
-    settler:  "Dân cư mới",
-    scholar:  "Học giả",
-    militia:  "Dân quân"
-  };
-
-  // Counter-based deterministic hash PRNG (JSON-safe, zero Math.random())
-  function hashU32(seed, streamName, cursor) {
-    const s = `i:${seed}|${streamName.length}:${streamName}|${cursor}`;
-    let h = 2166136261 >>> 0;
-    for (let i = 0; i < s.length; i++) {
-      h ^= s.charCodeAt(i);
-      h = Math.imul(h, 16777619) >>> 0;
+  // --- Lightweight Web Audio SFX ---
+  let audioCtx = null;
+  let muted = false;
+  function ensureAudio() {
+    if (muted) return null;
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
     }
-    h ^= h >>> 16;
-    h = Math.imul(h, 2246822507) >>> 0;
-    h ^= h >>> 13;
-    h = Math.imul(h, 3266489909) >>> 0;
-    h ^= h >>> 16;
-    return h >>> 0;
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    return audioCtx;
   }
-
-  function nextFloat(state, streamName) {
-    const cur = state.streamCursors[streamName] || 0;
-    const raw = hashU32(state.seed, streamName, cur);
-    state.streamCursors[streamName] = cur + 1;
-    return raw / 4294967296;
-  }
-
-  function nextBotId(state) {
-    const seq = state.nextBotSeq;
-    state.nextBotSeq += 1;
-    return `bot_${state.turn}_${String(seq).padStart(6, "0")}`;
-  }
-
-  function deepClone(obj) {
-    return JSON.parse(JSON.stringify(obj));
-  }
-
-  function tileKey(q, r) { return `${q},${r}`; }
-
-  function hexDistance(a, b) {
-    const ax = a.q - ((a.r - (a.r & 1)) >> 1);
-    const az = a.r;
-    const ay = -ax - az;
-    const bx = b.q - ((b.r - (b.r & 1)) >> 1);
-    const bz = b.r;
-    const by = -bx - bz;
-    return Math.max(Math.abs(ax - bx), Math.abs(ay - by), Math.abs(az - bz));
-  }
-
-  function computeSatisfaction(f, extra) {
-    const F = Math.min(100, Math.max(0, f.resources.food >= 0 ? 55 + Math.min(45, f.resources.food / 4) : 15));
-    const H = Math.min(100, Math.max(0, 48 + (extra.health || 0)));
-    const E = Math.min(100, Math.max(0, 45 + (extra.econ || 0) - Math.max(0, f.taxRate - 15) * 1.4));
-    const J = Math.min(100, Math.max(0, 50 + (extra.just || 0) + (f.techs.includes("governance") ? 15 : 0)));
-    const G = Math.min(100, Math.max(0, 52 + (extra.sec || 0) + Math.min(35, f.power * 0.6)));
-    return Math.round(Math.min(100, Math.max(0, 0.30 * F + 0.25 * H + 0.20 * E + 0.15 * J + 0.10 * G + (extra.satFlat || 0))));
-  }
-
-  function getFactionBonuses(f) {
-    const b = { food: 0, wood: 0, stone: 0, iron: 0, gold: 0, knowledge: 0, foodPct: 0, stonePct: 0, goldPct: 0, knowPct: 0, powerFlat: 0, satFlat: 0, popCap: 60, health: 0, econ: 0, edu: 0, just: 0, sec: 0 };
-    for (const [bid, count] of Object.entries(f.buildings)) {
-      const def = BUILDINGS.find(x => x.id === bid);
-      if (!def || count <= 0) continue;
-      for (const [k, v] of Object.entries(def.yield || {})) b[k] += v * count;
-      if (def.power) b.powerFlat += def.power * count;
-      if (def.health) b.health += def.health * count;
-      if (def.econ) b.econ += def.econ * count;
-      if (def.edu) b.edu += def.edu * count;
-      if (def.just) b.just += def.just * count;
-      if (def.sec) b.sec += def.sec * count;
+  function sfx(type) {
+    const ac = ensureAudio();
+    if (!ac) return;
+    const now = ac.currentTime;
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    if (type === "coin") {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(880, now);
+      osc.frequency.exponentialRampToValueAtTime(1320, now + 0.08);
+      gain.gain.setValueAtTime(0.1, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      osc.start(now); osc.stop(now + 0.15);
+    } else if (type === "build") {
+      osc.type = "square";
+      osc.frequency.setValueAtTime(190, now);
+      osc.frequency.exponentialRampToValueAtTime(340, now + 0.09);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+      osc.start(now); osc.stop(now + 0.14);
+    } else if (type === "hit") {
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.exponentialRampToValueAtTime(65, now + 0.07);
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      osc.start(now); osc.stop(now + 0.09);
+    } else if (type === "arrow") {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(180, now + 0.06);
+      gain.gain.setValueAtTime(0.04, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+      osc.start(now); osc.stop(now + 0.08);
+    } else if (type === "rally") {
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(293.66, now);
+      osc.frequency.setValueAtTime(392.0, now + 0.1);
+      osc.frequency.setValueAtTime(523.25, now + 0.22);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+      osc.start(now); osc.stop(now + 0.44);
+    } else if (type === "horn") {
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(146.83, now);
+      osc.frequency.linearRampToValueAtTime(185, now + 0.28);
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+      osc.start(now); osc.stop(now + 0.5);
+    } else if (type === "win") {
+      osc.type = "triangle";
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        osc.frequency.setValueAtTime(f, now + i * 0.1);
+      });
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+      osc.start(now); osc.stop(now + 0.56);
+    } else if (type === "lose") {
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.exponentialRampToValueAtTime(75, now + 0.5);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+      osc.start(now); osc.stop(now + 0.56);
     }
-    for (const tid of f.techs) {
-      const t = TECHS.find(x => x.id === tid);
-      if (!t) continue;
-      const bn = t.bonus;
-      if (bn.foodPct) b.foodPct += bn.foodPct;
-      if (bn.stonePct) b.stonePct += bn.stonePct;
-      if (bn.goldPct) b.goldPct += bn.goldPct;
-      if (bn.knowPct) b.knowPct += bn.knowPct;
-      if (bn.powerFlat) b.powerFlat += bn.powerFlat;
-      if (bn.ironFlat) b.iron += bn.ironFlat;
-      if (bn.goldFlat) b.gold += bn.goldFlat;
-      if (bn.satFlat) b.satFlat += bn.satFlat;
-      if (bn.popCap) b.popCap += bn.popCap;
-    }
-    return b;
   }
 
-  function calcYields(state, fid) {
-    const f = state.factions[fid];
-    const b = getFactionBonuses(f);
-    let food = 14 + b.food;
-    let wood = 8 + b.wood;
-    let stone = 5 + b.stone;
-    let iron = 2 + b.iron;
-    let gold = 12 + b.gold + Math.round(f.pop * (f.taxRate / 100));
-    let knowledge = 6 + b.knowledge + Math.round(f.pop * 0.15);
+  // --- World Layout (normalized coordinates mapped smoothly to any screen) ---
+  const WORLD_W = 1000;
+  const WORLD_H = 1400;
+  let view = { scale: 1, ox: 0, oy: 0, w: 360, h: 640 };
 
-    for (const t of state.tiles) {
-      if (t.owner === fid) {
-        const td = TERRAIN[t.terrain];
-        food += td.food;
-        wood += td.wood;
-        stone += td.stone;
-        iron += td.iron;
-        gold += td.gold;
-      }
-    }
+  function resize() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    view.w = window.innerWidth;
+    view.h = window.innerHeight;
+    canvas.width = Math.floor(view.w * dpr);
+    canvas.height = Math.floor(view.h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // Cover-fit horizontally so playable battlefield fills mobile portrait cleanly
+    const sx = view.w / WORLD_W;
+    const sy = view.h / WORLD_H;
+    view.scale = Math.min(sx, sy);
+    view.ox = (view.w - WORLD_W * view.scale) / 2;
+    view.oy = (view.h - WORLD_H * view.scale) / 2;
+  }
 
-    // Trade bonuses
-    for (const other of Object.keys(state.factions)) {
-      if (other === fid) continue;
-      const rel = state.diplomacy[relKey(fid, other)];
-      if (rel && (rel.status === "trade" || rel.status === "alliance")) {
-        gold += rel.status === "alliance" ? 12 : 7;
-        knowledge += 2;
-      }
-    }
-
-    food = Math.round(food * (1 + b.foodPct / 100));
-    stone = Math.round(stone * (1 + b.stonePct / 100));
-    gold = Math.round(gold * (1 + b.goldPct / 100));
-    knowledge = Math.round(knowledge * (1 + b.knowPct / 100));
-
-    const upkeepFood = Math.max(1, Math.ceil(f.pop * 0.45));
+  function screenToWorld(sx, sy) {
     return {
-      net: { food: food - upkeepFood, wood, stone, iron, gold, knowledge },
-      gross: { food, wood, stone, iron, gold, knowledge },
-      upkeepFood,
-      bonuses: b
+      x: (sx - view.ox) / view.scale,
+      y: (sy - view.oy) / view.scale
     };
   }
 
-  function relKey(a, b) {
-    return a < b ? `${a}:${b}` : `${b}:${a}`;
+  // Enemy lanes (3 roads converging on Citadel at 500, 910)
+  const CITADEL_POS = { x: 500, y: 920 };
+  const SPAWN_GATES = [
+    { id: "north", x: 500, y: 80,  angle: Math.PI / 2 },
+    { id: "west",  x: 75,  y: 340, angle: 0.45 },
+    { id: "east",  x: 925, y: 340, angle: Math.PI - 0.45 }
+  ];
+
+  // Decorative trees & stones (fixed deterministic positions)
+  const TREES = [
+    { x: 140, y: 150, s: 1.0 }, { x: 220, y: 190, s: 0.85 }, { x: 780, y: 160, s: 1.05 },
+    { x: 860, y: 210, s: 0.8 }, { x: 110, y: 540, s: 1.0 }, { x: 170, y: 620, s: 0.9 },
+    { x: 890, y: 560, s: 1.05 }, { x: 830, y: 660, s: 0.85 }, { x: 130, y: 1080, s: 1.1 },
+    { x: 210, y: 1160, s: 0.9 }, { x: 870, y: 1090, s: 1.05 }, { x: 790, y: 1170, s: 0.85 },
+    { x: 320, y: 1230, s: 0.8 }, { x: 690, y: 1240, s: 0.9 }, { x: 65, y: 840, s: 0.95 },
+    { x: 935, y: 850, s: 0.95 }
+  ];
+
+  const SLOT_DEFS = [
+    { id: "citadel", type: "citadel", x: 500, y: 920, maxLv: 3, costs: [0, 35, 60], name: "Lâu Đài Chính", desc: ["", "+60 HP tối đa & +8 Vàng/ngày", "+90 HP & Tướng chém cực mạnh"] },
+    { id: "mill_w",  type: "mill",    x: 270, y: 1015, maxLv: 3, costs: [12, 24, 42], name: "Cối Xay Vàng", desc: ["+10 Vàng mỗi sáng", "+16 Vàng mỗi sáng", "+24 Vàng mỗi sáng"] },
+    { id: "mill_e",  type: "mill",    x: 730, y: 1015, maxLv: 3, costs: [12, 24, 42], name: "Nhà Thương Gia", desc: ["+10 Vàng mỗi sáng", "+16 Vàng mỗi sáng", "+24 Vàng mỗi sáng"] },
+    { id: "tow_n",   type: "tower",   x: 500, y: 690, maxLv: 3, costs: [16, 30, 50], name: "Tháp Cung Bắc", desc: ["Bắn tên tự động (tầm 260)", "Tốc độ bắn +40%", "Bắn 2 mũi tên/lượt"] },
+    { id: "tow_w",   type: "tower",   x: 265, y: 745, maxLv: 3, costs: [16, 30, 50], name: "Tháp Cung Tây", desc: ["Bắn tên tự động (tầm 260)", "Tốc độ bắn +40%", "Bắn 2 mũi tên/lượt"] },
+    { id: "tow_e",   type: "tower",   x: 735, y: 745, maxLv: 3, costs: [16, 30, 50], name: "Tháp Cung Đông", desc: ["Bắn tên tự động (tầm 260)", "Tốc độ bắn +40%", "Bắn 2 mũi tên/lượt"] },
+    { id: "bar_w",   type: "barracks",x: 345, y: 845, maxLv: 3, costs: [18, 32, 52], name: "Trại Kiếm Sĩ", desc: ["Triệu hồi 3 Kiếm sĩ", "Triệu hồi 5 Kiếm sĩ giáp", "Triệu hồi 5 Kiếm + 1 Kỵ binh"] },
+    { id: "bar_e",   type: "barracks",x: 655, y: 845, maxLv: 3, costs: [18, 32, 52], name: "Trại Cung Thủ", desc: ["Triệu hồi 2 Cung thủ", "Triệu hồi 4 Cung thủ tinh nhuệ", "Triệu hồi 5 Cung thủ tên lửa"] },
+    { id: "wall_n",  type: "wall",    x: 500, y: 555, maxLv: 2, costs: [14, 28],     name: "Tường Thành Bắc", desc: ["Chặn & giữ chân địch (220 HP)", "Gia cố đá (420 HP)"] }
+  ];
+
+  // --- Game State ---
+  let state = null;
+
+  function loadBestWave() {
+    try { return Number(localStorage.getItem("empire_v2_best") || "0"); } catch { return 0; }
+  }
+  function saveBestWave(w) {
+    try {
+      if (w > loadBestWave()) localStorage.setItem("empire_v2_best", String(w));
+    } catch {}
   }
 
-  function addLog(state, kind, text) {
-    state.log.unshift({ turn: state.turn, kind, text });
-    if (state.log.length > 80) state.log.pop();
+  function createGame(endless = false) {
+    const slots = SLOT_DEFS.map(def => ({
+      ...def,
+      level: def.id === "citadel" ? 1 : 0,
+      hp: def.id === "citadel" ? 160 : 0,
+      maxHp: def.id === "citadel" ? 160 : 0,
+      cooldown: 0,
+      popAnim: 0
+    }));
+
+    state = {
+      phase: "title", // title | day | night | win | lose
+      endless,
+      wave: 1,
+      maxWaves: 5,
+      gold: 42,
+      score: 0,
+      nightBlend: 0, // 0 = bright day, 1 = dramatic night
+      stance: "charge",
+      selectedSlot: null,
+      rallyCooldown: 0,
+      rallyMaxCd: 10,
+      shake: 0,
+      time: 0,
+      slots,
+      units: [],
+      projectiles: [],
+      particles: [],
+      floaters: [],
+      spawnQueue: [],
+      wavePreview: [],
+      commander: {
+        x: 500, y: 805,
+        tx: 500, ty: 805,
+        hp: 150, maxHp: 150,
+        atkCd: 0,
+        swingAnim: 0,
+        facing: 1,
+        stride: 0,
+        buffTimer: 0
+      }
+    };
+    planWave(1);
+    updateHud();
   }
 
-  function spawnNpc(state, type, owner, q, r, reason) {
-    const id = nextBotId(state);
-    state.npcs.push({ id, type, owner, q, r, bornTurn: state.turn, active: true });
-    if (state.npcs.length > 48) {
-      const idx = state.npcs.findIndex(n => n.owner === owner);
-      if (idx >= 0) state.npcs.splice(idx, 1);
+  function planWave(w) {
+    const preview = [];
+    const totalScale = w;
+    // North gate always sends melee/brutes
+    const nRaiders = 3 + totalScale * 2;
+    preview.push({ gate: "north", kind: "raider", count: nRaiders });
+    if (w >= 3) {
+      preview.push({ gate: "north", kind: "giant", count: Math.min(4, Math.floor((w - 1) / 2)) });
     }
-    addLog(state, "npc", `[${id}] ${NPC_LABELS[type]} xuất hiện tại (${q},${r}) — ${reason}.`);
+    // West gate starts wave 1 with archers/raiders
+    if (w >= 1) {
+      preview.push({ gate: "west", kind: w >= 2 ? "archer" : "raider", count: 2 + Math.floor(totalScale * 1.2) });
+    }
+    // East gate activates wave 2+
+    if (w >= 2) {
+      preview.push({ gate: "east", kind: "raider", count: 2 + Math.floor(totalScale * 1.4) });
+    }
+    if (w >= 4) {
+      preview.push({ gate: "east", kind: "archer", count: Math.floor(totalScale * 0.9) });
+    }
+    state.wavePreview = preview;
   }
 
-  function createInitialState(seed) {
-    const cleanSeed = Number.isFinite(Number(seed)) ? Math.floor(Number(seed)) : 12345;
-    const state = {
-      version: 1,
-      seed: cleanSeed,
-      turn: 1,
-      streamCursors: {},
-      nextBotSeq: 0,
-      tiles: [],
-      factions: {},
-      diplomacy: {},
-      npcs: [],
-      log: [],
-      commandLog: [],
-      victory: null
-    };
+  function spawnAlliesForWave() {
+    state.units = state.units.filter(u => u.team !== "ally");
+    const c = state.commander;
+    const citLv = state.slots.find(s => s.id === "citadel").level;
+    c.maxHp = 130 + citLv * 45;
+    c.hp = c.maxHp;
 
-    for (let r = 0; r < MAP_ROWS; r++) {
-      for (let q = 0; q < MAP_COLS; q++) {
-        const roll = nextFloat(state, "world.map");
-        let terrain = "plains";
-        if (q === 0 || q === MAP_COLS - 1 || r === 0 || r === MAP_ROWS - 1) {
-          terrain = roll < 0.45 ? "water" : "hills";
-        } else if (roll < 0.14) terrain = "water";
-        else if (roll < 0.36) terrain = "forest";
-        else if (roll < 0.56) terrain = "hills";
-        else if (roll < 0.66) terrain = "mountain";
-        else if (roll < 0.78) terrain = "desert";
-        state.tiles.push({ q, r, terrain, owner: null, settlement: null });
+    for (const slot of state.slots) {
+      if (slot.level <= 0) continue;
+      if (slot.id === "bar_w") {
+        const count = slot.level === 1 ? 3 : 5;
+        for (let i = 0; i < count; i++) {
+          state.units.push(makeUnit("ally", "sword", slot.x + (i - 2) * 26, slot.y - 45 + (i % 2) * 14, slot.level));
+        }
+        if (slot.level >= 3) {
+          state.units.push(makeUnit("ally", "cavalry", slot.x, slot.y - 78, slot.level));
+        }
+      } else if (slot.id === "bar_e") {
+        const count = slot.level === 1 ? 2 : slot.level === 2 ? 4 : 5;
+        for (let i = 0; i < count; i++) {
+          state.units.push(makeUnit("ally", "archer", slot.x + (i - 1.5) * 28, slot.y - 40 + (i % 2) * 16, slot.level));
+        }
       }
     }
+  }
 
-    for (const fdef of Object.values(FACTIONS)) {
-      const [cq, cr] = fdef.capital;
-      const capTile = state.tiles[cr * MAP_COLS + cq];
-      capTile.terrain = "plains";
-      capTile.owner = fdef.id;
-      capTile.settlement = fdef.name + " Prime";
+  function makeUnit(team, kind, x, y, lv = 1) {
+    const base = {
+      sword:   { hp: 58 + lv * 14, dmg: 12 + lv * 3, speed: 92, range: 34, cd: 0.72, r: 12, color: "#3b82f6", bounty: 0 },
+      cavalry: { hp: 105 + lv * 22, dmg: 22 + lv * 5, speed: 138, range: 40, cd: 0.85, r: 15, color: "#2563eb", bounty: 0 },
+      archer:  { hp: 38 + lv * 8,  dmg: 10 + lv * 3, speed: 84, range: 215, cd: 1.05, r: 11, color: "#0ea5e9", bounty: 0 },
+      raider:  { hp: 44 + state.wave * 8, dmg: 9 + state.wave * 1.5, speed: 78, range: 30, cd: 0.88, r: 12, color: "#dc2626", bounty: 3 },
+      giant:   { hp: 200 + state.wave * 38, dmg: 24 + state.wave * 3, speed: 46, range: 44, cd: 1.45, r: 21, color: "#991b1b", bounty: 12 }
+    };
+    const cfg = kind === "archer" && team === "enemy"
+      ? { hp: 34 + state.wave * 6, dmg: 8 + state.wave * 1.4, speed: 68, range: 205, cd: 1.25, r: 11, color: "#ef4444", bounty: 4 }
+      : base[kind];
+    return {
+      team, kind, x, y,
+      hp: cfg.hp, maxHp: cfg.hp,
+      dmg: cfg.dmg, speed: cfg.speed, range: cfg.range,
+      atkCd: 0, maxCd: cfg.cd, r: cfg.r,
+      color: cfg.color, bounty: cfg.bounty,
+      flash: 0, stride: Math.random() * 6, swing: 0, facing: 1,
+      sepX: 0, sepY: 0, lv
+    };
+  }
 
-      for (const t of state.tiles) {
-        if (hexDistance(t, { q: cq, r: cr }) <= 1) {
-          if (t.terrain === "water") t.terrain = "plains";
-          if (!t.owner) t.owner = fdef.id;
+  function startNight() {
+    if (state.phase !== "day") return;
+    state.phase = "night";
+    state.selectedSlot = null;
+    hideSlotCard();
+    // Restore walls & citadel partially
+    for (const s of state.slots) {
+      if (s.type === "wall" && s.level > 0) {
+        s.maxHp = s.level === 1 ? 220 : 420;
+        s.hp = s.maxHp;
+      }
+    }
+    spawnAlliesForWave();
+    // Queue enemies with staggered timing
+    state.spawnQueue = [];
+    for (const group of state.wavePreview) {
+      const gate = SPAWN_GATES.find(g => g.id === group.gate);
+      for (let i = 0; i < group.count; i++) {
+        state.spawnQueue.push({
+          delay: 0.4 + i * (group.kind === "giant" ? 1.8 : 0.72),
+          gate,
+          kind: group.kind
+        });
+      }
+    }
+    state.spawnQueue.sort((a, b) => a.delay - b.delay);
+    state.rallyCooldown = 0;
+    sfx("horn");
+    showBanner(`ĐÊM ${state.wave} — ĐỊCH ĐANG TRÀN VÀO!`);
+    updateHud();
+  }
+
+  function triggerRally() {
+    if (state.phase !== "night" || state.rallyCooldown > 0) return;
+    state.rallyCooldown = state.rallyMaxCd;
+    state.commander.buffTimer = 5.0;
+    state.commander.hp = Math.min(state.commander.maxHp, state.commander.hp + 40);
+    for (const u of state.units) {
+      if (u.team === "ally") u.hp = Math.min(u.maxHp, u.hp + 20);
+    }
+    state.particles.push({ kind: "ring", x: state.commander.x, y: state.commander.y, r: 18, maxR: 220, life: 0.55, maxLife: 0.55, color: "#60a5fa" });
+    sfx("rally");
+    addFloater(state.commander.x, state.commander.y - 36, "HIỆU LỆNH!", "#60a5fa");
+    state.shake = Math.max(state.shake, 5);
+  }
+
+  function finishNight() {
+    const survivedWave = state.wave;
+    saveBestWave(survivedWave);
+    if (!state.endless && state.wave >= state.maxWaves) {
+      state.phase = "win";
+      sfx("win");
+      document.getElementById("end-title").textContent = "👑 CHIẾN THẮNG!";
+      document.getElementById("end-sub").innerHTML =
+        `Bạn đã bảo vệ vương quốc qua trọn vẹn ${state.maxWaves} đêm!<br/>Điểm hạ gục: <strong>${state.score}</strong>`;
+      document.getElementById("btn-continue-endless").style.display = "inline-flex";
+      document.getElementById("overlay-end").classList.add("open");
+      return;
+    }
+
+    // Dawn income
+    let income = 14 + state.slots.find(s => s.id === "citadel").level * 6;
+    for (const s of state.slots) {
+      if (s.type === "mill" && s.level > 0) {
+        const gain = s.level === 1 ? 10 : s.level === 2 ? 16 : 24;
+        income += gain;
+        addFloater(s.x, s.y - 32, `+${gain}🪙`, "#fbbf24");
+      }
+    }
+    state.gold += income;
+    state.wave += 1;
+    state.phase = "day";
+    state.projectiles = [];
+    state.units = [];
+    const cit = state.slots.find(s => s.id === "citadel");
+    cit.hp = Math.min(cit.maxHp, cit.hp + 25);
+    planWave(state.wave);
+    sfx("coin");
+    showBanner(`Bình minh ngày ${state.wave}! Thu +${income}🪙`);
+    updateHud();
+  }
+
+  function gameOver() {
+    state.phase = "lose";
+    saveBestWave(Math.max(0, state.wave - 1));
+    sfx("lose");
+    document.getElementById("end-title").textContent = "💀 THẤT THỦ";
+    document.getElementById("end-sub").innerHTML =
+      `Lâu đài sụp đổ ở Đêm ${state.wave}.<br/>Điểm hạ gục: <strong>${state.score}</strong>`;
+    document.getElementById("btn-continue-endless").style.display = "none";
+    document.getElementById("overlay-end").classList.add("open");
+  }
+
+  // --- Effects Helpers ---
+  function addFloater(x, y, text, color) {
+    state.floaters.push({ x, y, text, color, life: 0.9, maxLife: 0.9 });
+  }
+  function burstParticles(x, y, color, count = 6) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 35 + Math.random() * 90;
+      state.particles.push({
+        kind: "dot", x, y,
+        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 20,
+        r: 3 + Math.random() * 4, color, life: 0.35 + Math.random() * 0.25, maxLife: 0.6
+      });
+    }
+  }
+
+  function showBanner(text) {
+    const el = document.getElementById("banner");
+    el.textContent = text;
+    el.classList.add("show");
+    clearTimeout(showBanner._t);
+    showBanner._t = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  // --- Slot Popup UI ---
+  function openSlotCard(slot) {
+    state.selectedSlot = slot.id;
+    const card = document.getElementById("slot-card");
+    const isMax = slot.level >= slot.maxLv;
+    document.getElementById("slot-name").textContent = `${slot.name} ${slot.level > 0 ? `(Cấp ${slot.level})` : "(Trống)"}`;
+    const btn = document.getElementById("btn-buy");
+    if (isMax) {
+      document.getElementById("slot-desc").textContent = "Đã đạt cấp tối đa";
+      btn.textContent = "MAX";
+      btn.disabled = true;
+    } else {
+      const cost = slot.costs[slot.level];
+      document.getElementById("slot-desc").textContent = slot.desc[slot.level];
+      btn.textContent = `${slot.level === 0 ? "XÂY" : "NÂNG"} · ${cost}🪙`;
+      btn.disabled = state.gold < cost;
+      btn.onclick = () => {
+        if (state.gold < cost) return;
+        state.gold -= cost;
+        slot.level += 1;
+        slot.popAnim = 1;
+        if (slot.id === "citadel") {
+          const addHp = slot.level === 2 ? 60 : 90;
+          slot.maxHp += addHp;
+          slot.hp += addHp;
+        } else if (slot.type === "wall") {
+          slot.maxHp = slot.level === 1 ? 220 : 420;
+          slot.hp = slot.maxHp;
+        }
+        burstParticles(slot.x, slot.y, "#fbbf24", 10);
+        addFloater(slot.x, slot.y - 40, `CẤP ${slot.level}!`, "#fbbf24");
+        sfx("build");
+        state.shake = Math.max(state.shake, 3);
+        updateHud();
+        openSlotCard(slot);
+      };
+    }
+    card.classList.add("open");
+  }
+
+  function hideSlotCard() {
+    document.getElementById("slot-card").classList.remove("open");
+  }
+
+  function updateHud() {
+    if (!state) return;
+    const cit = state.slots.find(s => s.id === "citadel");
+    document.getElementById("pill-gold").textContent = `🪙 ${Math.floor(state.gold)}`;
+    document.getElementById("pill-hp").textContent = `🏰 ${Math.max(0, Math.ceil(cit.hp))}`;
+    const label = state.endless
+      ? `${state.phase === "night" ? "Đêm" : "Ngày"} ${state.wave}`
+      : `${state.phase === "night" ? "Đêm" : "Ngày"} ${state.wave}/${state.maxWaves}`;
+    document.getElementById("pill-wave").textContent = label;
+
+    const btn = document.getElementById("btn-action");
+    if (state.phase === "day") {
+      btn.className = "btn-primary";
+      btn.textContent = `⚔️ ĐÊM ${state.wave}`;
+      btn.disabled = false;
+      document.getElementById("stance-bar").style.opacity = "0.45";
+    } else if (state.phase === "night") {
+      btn.className = "btn-primary rally";
+      if (state.rallyCooldown > 0) {
+        btn.textContent = `📣 ${Math.ceil(state.rallyCooldown)}s`;
+        btn.disabled = true;
+      } else {
+        btn.textContent = "📣 HIỆU LỆNH";
+        btn.disabled = false;
+      }
+      document.getElementById("stance-bar").style.opacity = "1";
+    }
+  }
+
+  // --- Input Handling (Tap to build or steer Commander) ---
+  function handlePointer(clientX, clientY) {
+    if (!state || (state.phase !== "day" && state.phase !== "night")) return;
+    ensureAudio();
+    const pt = screenToWorld(clientX, clientY);
+
+    if (state.phase === "day") {
+      const hit = state.slots.find(s => Math.hypot(pt.x - s.x, pt.y - s.y) < 58);
+      if (hit) {
+        openSlotCard(hit);
+        return;
+      }
+      hideSlotCard();
+      state.selectedSlot = null;
+    }
+
+    // Always allow steering the Commander on tap/drag!
+    state.commander.tx = Math.max(45, Math.min(WORLD_W - 45, pt.x));
+    state.commander.ty = Math.max(110, Math.min(WORLD_H - 120, pt.y));
+    state.particles.push({ kind: "ring", x: state.commander.tx, y: state.commander.ty, r: 6, maxR: 26, life: 0.25, maxLife: 0.25, color: "#fbbf24" });
+  }
+
+  let pointerDown = false;
+  canvas.addEventListener("pointerdown", e => {
+    pointerDown = true;
+    handlePointer(e.clientX, e.clientY);
+  });
+  canvas.addEventListener("pointermove", e => {
+    if (!pointerDown || !state || state.phase !== "night") return;
+    const pt = screenToWorld(e.clientX, e.clientY);
+    state.commander.tx = Math.max(45, Math.min(WORLD_W - 45, pt.x));
+    state.commander.ty = Math.max(110, Math.min(WORLD_H - 120, pt.y));
+  });
+  window.addEventListener("pointerup", () => { pointerDown = false; });
+
+  document.getElementById("btn-action").onclick = () => {
+    ensureAudio();
+    if (state.phase === "day") startNight();
+    else if (state.phase === "night") triggerRally();
+  };
+
+  document.querySelectorAll(".btn-stance").forEach(btn => {
+    btn.onclick = () => {
+      state.stance = btn.dataset.stance;
+      document.querySelectorAll(".btn-stance").forEach(b => b.classList.toggle("active", b === btn));
+    };
+  });
+
+  document.getElementById("btn-mute").onclick = () => {
+    muted = !muted;
+    document.getElementById("btn-mute").textContent = muted ? "🔇" : "🔊";
+  };
+
+  document.getElementById("btn-play-campaign").onclick = () => {
+    ensureAudio();
+    document.getElementById("overlay-title").classList.remove("open");
+    createGame(false);
+    state.phase = "day";
+    updateHud();
+    showBanner("Chạm ô vàng để xây nhà & tháp canh!");
+  };
+
+  document.getElementById("btn-play-endless").onclick = () => {
+    ensureAudio();
+    document.getElementById("overlay-title").classList.remove("open");
+    createGame(true);
+    state.phase = "day";
+    updateHud();
+    showBanner("Chế độ Sinh tồn Vô tận!");
+  };
+
+  document.getElementById("btn-restart").onclick = () => {
+    document.getElementById("overlay-end").classList.remove("open");
+    createGame(state.endless);
+    state.phase = "day";
+    updateHud();
+  };
+
+  document.getElementById("btn-continue-endless").onclick = () => {
+    document.getElementById("overlay-end").classList.remove("open");
+    state.endless = true;
+    state.phase = "day";
+    state.wave += 1;
+    planWave(state.wave);
+    updateHud();
+  };
+
+  // --- Simulation Step ---
+  function update(dt) {
+    state.time += dt;
+    const targetNight = state.phase === "night" ? 1 : 0;
+    state.nightBlend += (targetNight - state.nightBlend) * Math.min(1, dt * 2.5);
+    state.shake = Math.max(0, state.shake - dt * 18);
+
+    for (const s of state.slots) {
+      s.popAnim = Math.max(0, s.popAnim - dt * 4);
+    }
+
+    // Move commander in both day & night
+    const c = state.commander;
+    if (c.buffTimer > 0) c.buffTimer = Math.max(0, c.buffTimer - dt);
+    if (c.swingAnim > 0) c.swingAnim = Math.max(0, c.swingAnim - dt * 4.5);
+    if (c.atkCd > 0) c.atkCd = Math.max(0, c.atkCd - dt);
+    const cdx = c.tx - c.x;
+    const cdy = c.ty - c.y;
+    const cdist = Math.hypot(cdx, cdy);
+    const cspd = c.buffTimer > 0 ? 270 : 210;
+    if (cdist > 6) {
+      c.x += (cdx / cdist) * cspd * dt;
+      c.y += (cdy / cdist) * cspd * dt;
+      c.facing = cdx >= 0 ? 1 : -1;
+      c.stride += dt * 14;
+    }
+
+    if (state.phase === "night") {
+      if (state.rallyCooldown > 0) {
+        const prev = Math.ceil(state.rallyCooldown);
+        state.rallyCooldown = Math.max(0, state.rallyCooldown - dt);
+        if (Math.ceil(state.rallyCooldown) !== prev) updateHud();
+      }
+
+      // Spawn queued enemies
+      for (let i = state.spawnQueue.length - 1; i >= 0; i--) {
+        state.spawnQueue[i].delay -= dt;
+        if (state.spawnQueue[i].delay <= 0) {
+          const item = state.spawnQueue.splice(i, 1)[0];
+          const jitterX = (Math.random() - 0.5) * 65;
+          const jitterY = (Math.random() - 0.5) * 35;
+          state.units.push(makeUnit("enemy", item.kind, item.gate.x + jitterX, item.gate.y + jitterY));
         }
       }
 
-      state.factions[fdef.id] = {
-        id: fdef.id,
-        name: fdef.name,
-        pop: 24,
-        satisfaction: 68,
-        taxRate: 15,
-        power: 28,
-        resources: { food: 90, wood: 75, stone: 45, iron: 20, gold: 100, knowledge: 0 },
-        buildings: { farm: 1, lumber: 1 },
-        techs: [],
-        activeTech: fdef.id === "auralis" ? "agriculture" : "masonry",
-        techProgress: 0
-      };
-    }
-
-    state.diplomacy[relKey("auralis", "varkhan")] = { status: "peace", relation: -5 };
-    state.diplomacy[relKey("auralis", "elyndor")] = { status: "peace", relation: 18 };
-    state.diplomacy[relKey("varkhan", "elyndor")] = { status: "peace", relation: -10 };
-
-    spawnNpc(state, "settler", "auralis", 2, 4, "khởi đầu chiến dịch");
-    spawnNpc(state, "merchant", "elyndor", 9, 6, "tuyến thương mại sơ khai");
-    addLog(state, "info", `Chiến dịch mới bắt đầu tại thế giới Aethra (Seed ${cleanSeed}).`);
-    return state;
-  }
-
-  function applyCommand(state, cmd, record = true) {
-    if (record) state.commandLog.push(deepClone(cmd));
-    const player = state.factions.auralis;
-
-    if (cmd.type === "build") {
-      const def = BUILDINGS.find(b => b.id === cmd.buildingId);
-      if (!def) return { ok: false, msg: "Công trình không hợp lệ." };
-      for (const [k, v] of Object.entries(def.cost)) {
-        if ((player.resources[k] || 0) < v) return { ok: false, msg: `Thiếu ${k} để xây ${def.name}.` };
-      }
-      for (const [k, v] of Object.entries(def.cost)) player.resources[k] -= v;
-      player.buildings[def.id] = (player.buildings[def.id] || 0) + 1;
-      addLog(state, "info", `Auralis đã xây ${def.name} (tổng: ${player.buildings[def.id]}).`);
-      if (def.id === "market") spawnNpc(state, "merchant", "auralis", 2, 4, "xây Chợ thương");
-      if (def.id === "library") spawnNpc(state, "scholar", "auralis", 2, 4, "xây Thư viện");
-      if (def.id === "barracks") spawnNpc(state, "militia", "auralis", 2, 4, "xây Trại lính");
-      return { ok: true, msg: `Đã xây ${def.name}.` };
-    }
-
-    if (cmd.type === "tech") {
-      const t = TECHS.find(x => x.id === cmd.techId);
-      if (!t || player.techs.includes(t.id)) return { ok: false, msg: "Công nghệ không khả dụng." };
-      player.activeTech = t.id;
-      addLog(state, "tech", `Auralis chuyển hướng nghiên cứu sang ${t.name}.`);
-      return { ok: true, msg: `Đang nghiên cứu ${t.name}.` };
-    }
-
-    if (cmd.type === "tax") {
-      player.taxRate = Math.max(5, Math.min(40, cmd.rate));
-      return { ok: true, msg: `Thuế suất đặt ở ${player.taxRate}%.` };
-    }
-
-    if (cmd.type === "claim") {
-      const t = state.tiles[cmd.r * MAP_COLS + cmd.q];
-      if (!t || t.owner === "auralis") return { ok: false, msg: "Ô này đã thuộc về bạn." };
-      if (t.owner && t.owner !== "auralis") return { ok: false, msg: "Ô thuộc lãnh thổ phe khác." };
-      if (player.resources.gold < 35 || player.resources.food < 20) return { ok: false, msg: "Cần 35 Vàng & 20 Lương để mở rộng." };
-      const adj = state.tiles.some(x => x.owner === "auralis" && hexDistance(x, t) === 1);
-      if (!adj) return { ok: false, msg: "Chỉ mở rộng được ô sát biên giới." };
-      player.resources.gold -= 35;
-      player.resources.food -= 20;
-      t.owner = "auralis";
-      spawnNpc(state, "settler", "auralis", t.q, t.r, "mở rộng lãnh thổ");
-      addLog(state, "info", `Auralis sáp nhập vùng đất (${t.q},${t.r}) — ${TERRAIN[t.terrain].label}.`);
-      return { ok: true, msg: `Đã mở rộng tới (${t.q},${t.r}).` };
-    }
-
-    if (cmd.type === "diplo") {
-      const key = relKey("auralis", cmd.target);
-      const rel = state.diplomacy[key];
-      const targetName = FACTIONS[cmd.target].name;
-      if (!rel) return { ok: false, msg: "Phe không tồn tại." };
-      if (cmd.action === "gift") {
-        if (player.resources.gold < 40) return { ok: false, msg: "Cần 40 Vàng để tặng lễ." };
-        player.resources.gold -= 40;
-        rel.relation = Math.min(100, rel.relation + 18);
-        addLog(state, "info", `Auralis gửi lễ vật (40 Vàng) tới ${targetName} (Quan hệ: ${rel.relation}).`);
-        return { ok: true, msg: `Quan hệ với ${targetName} +18.` };
-      }
-      if (cmd.action === "trade") {
-        if (rel.status === "war") return { ok: false, msg: "Đang có chiến tranh." };
-        if (rel.relation < 10) return { ok: false, msg: "Quan hệ cần >= 10 để giao thương." };
-        rel.status = "trade";
-        rel.relation = Math.min(100, rel.relation + 8);
-        addLog(state, "info", `Ký hiệp ước thương mại với ${targetName}.`);
-        return { ok: true, msg: `Đã mở giao thương với ${targetName}.` };
-      }
-      if (cmd.action === "alliance") {
-        if (rel.status === "war" || rel.relation < 45) return { ok: false, msg: "Quan hệ cần >= 45 để lập liên minh." };
-        rel.status = "alliance";
-        addLog(state, "info", `Auralis và ${targetName} chính thức lập Liên minh.`);
-        return { ok: true, msg: `Đã lập Liên minh với ${targetName}!` };
-      }
-      if (cmd.action === "war") {
-        rel.status = "war";
-        rel.relation = Math.max(-100, rel.relation - 45);
-        addLog(state, "war", `Auralis tuyên chiến với ${targetName}!`);
-        return { ok: true, msg: `Đã tuyên chiến với ${targetName}.` };
-      }
-      if (cmd.action === "peace") {
-        if (rel.status !== "war") return { ok: false, msg: "Không đang có chiến tranh." };
-        if (player.resources.gold < 30) return { ok: false, msg: "Cần 30 Vàng để đàm phán hòa bình." };
-        player.resources.gold -= 30;
-        rel.status = "peace";
-        rel.relation = Math.min(100, rel.relation + 20);
-        addLog(state, "info", `Auralis ký hòa ước với ${targetName}.`);
-        return { ok: true, msg: `Đã lập lại hòa bình với ${targetName}.` };
-      }
-    }
-
-    if (cmd.type === "end_turn") {
-      stepTurn(state);
-      return { ok: true, msg: `Đã sang lượt ${state.turn}.` };
-    }
-
-    return { ok: false, msg: "Lệnh không xác định." };
-  }
-
-  function aiDecide(state, fid) {
-    const f = state.factions[fid];
-    // Prevent starvation first (lesson learned from EAL 100-turn sim!)
-    const y = calcYields(state, fid);
-    const farmDef = BUILDINGS.find(b => b.id === "farm");
-    if (y.net.food < 6 && f.resources.wood >= farmDef.cost.wood && f.resources.gold >= farmDef.cost.gold) {
-      f.resources.wood -= farmDef.cost.wood;
-      f.resources.gold -= farmDef.cost.gold;
-      f.buildings.farm = (f.buildings.farm || 0) + 1;
-      addLog(state, "info", `${f.name} xây thêm Nông trại để đảm bảo lương thực.`);
-    } else if (f.resources.wood >= 35 && f.resources.stone >= 25 && f.resources.gold >= 30) {
-      const choice = nextFloat(state, "world.ai") < 0.5 ? "barracks" : "market";
-      const def = BUILDINGS.find(b => b.id === choice);
-      if ((f.resources.iron || 0) >= (def.cost.iron || 0)) {
-        for (const [k, v] of Object.entries(def.cost)) f.resources[k] -= v;
-        f.buildings[choice] = (f.buildings[choice] || 0) + 1;
-      }
-    }
-
-    // Occasional frontier expansion
-    if (state.turn % 3 === 0 && f.resources.gold >= 40) {
-      const candidates = state.tiles.filter(t => !t.owner && state.tiles.some(x => x.owner === fid && hexDistance(x, t) === 1));
-      if (candidates.length > 0) {
-        const idx = Math.floor(nextFloat(state, "world.ai") * candidates.length);
-        const target = candidates[idx];
-        f.resources.gold -= 35;
-        target.owner = fid;
-      }
-    }
-  }
-
-  function stepTurn(state) {
-    state.turn += 1;
-
-    for (const fid of Object.keys(state.factions)) {
-      const f = state.factions[fid];
-      const y = calcYields(state, fid);
-
-      for (const k of ["food", "wood", "stone", "iron", "gold", "knowledge"]) {
-        f.resources[k] = Math.max(0, (f.resources[k] || 0) + y.net[k]);
+      // Commander auto-slash
+      if (c.atkCd <= 0 && c.hp > 0) {
+        const enemies = state.units.filter(u => u.team === "enemy" && Math.hypot(u.x - c.x, u.y - c.y) < 76);
+        if (enemies.length > 0) {
+          const citLv = state.slots.find(s => s.id === "citadel").level;
+          const dmg = (24 + citLv * 10) * (c.buffTimer > 0 ? 1.5 : 1);
+          c.atkCd = c.buffTimer > 0 ? 0.42 : 0.6;
+          c.swingAnim = 1;
+          c.facing = enemies[0].x >= c.x ? 1 : -1;
+          enemies.slice(0, 3).forEach(e => damageUnit(e, dmg));
+          sfx("hit");
+          state.shake = Math.max(state.shake, 2.5);
+        }
       }
 
-      // Population growth / famine
-      if (y.net.food >= 4 && f.pop < y.bonuses.popCap) {
-        f.pop += Math.min(3, Math.ceil(y.net.food / 12));
-      } else if (f.resources.food === 0 && f.pop > 8) {
-        f.pop -= 1;
-        addLog(state, "war", `${f.name} thiếu lương thực (-1 dân số).`);
-      }
-
-      f.power = Math.max(10, Math.round(f.pop * 0.55 + y.bonuses.powerFlat));
-      f.satisfaction = computeSatisfaction(f, y.bonuses);
-
-      // Tech progression
-      if (f.activeTech) {
-        const tdef = TECHS.find(t => t.id === f.activeTech);
-        if (tdef && !f.techs.includes(tdef.id)) {
-          f.techProgress += y.net.knowledge;
-          if (f.techProgress >= tdef.cost) {
-            f.techProgress -= tdef.cost;
-            f.techs.push(tdef.id);
-            addLog(state, "tech", `${f.name} hoàn tất công nghệ ${tdef.name}!`);
-            const nextT = TECHS.find(t => !f.techs.includes(t.id));
-            f.activeTech = nextT ? nextT.id : null;
+      // Archer Towers fire
+      for (const s of state.slots) {
+        if (s.type !== "tower" || s.level <= 0) continue;
+        s.cooldown -= dt;
+        if (s.cooldown <= 0) {
+          let target = null;
+          let best = 280;
+          for (const u of state.units) {
+            if (u.team !== "enemy") continue;
+            const d = Math.hypot(u.x - s.x, u.y - s.y);
+            if (d < best) { best = d; target = u; }
+          }
+          if (target) {
+            s.cooldown = s.level === 1 ? 0.9 : s.level === 2 ? 0.6 : 0.55;
+            const shots = s.level >= 3 ? 2 : 1;
+            for (let i = 0; i < shots; i++) {
+              fireArrow(s.x, s.y - 34, target, 18 + s.level * 5, "ally", i * 8);
+            }
+            sfx("arrow");
           }
         }
       }
 
-      if (fid !== "auralis") aiDecide(state, fid);
-    }
-
-    // Dynamic war skirmishes
-    for (const other of ["varkhan", "elyndor"]) {
-      const rel = state.diplomacy[relKey("auralis", other)];
-      if (rel.status === "war") {
-        const p = state.factions.auralis;
-        const e = state.factions[other];
-        const roll = nextFloat(state, "world.combat");
-        const pScore = p.power * (0.85 + roll * 0.3);
-        const eScore = e.power * (0.85 + nextFloat(state, "world.combat") * 0.3);
-        if (pScore >= eScore) {
-          e.pop = Math.max(6, e.pop - 2);
-          p.resources.gold += 22;
-          addLog(state, "war", `Giao tranh với ${e.name}: Auralis thắng (+22 Vàng).`);
-        } else {
-          p.pop = Math.max(6, p.pop - 2);
-          e.resources.gold += 18;
-          addLog(state, "war", `Giao tranh với ${e.name}: ${e.name} đẩy lùi quân Auralis.`);
+      // Separation force so armies never stack into one dot
+      for (let i = 0; i < state.units.length; i++) {
+        state.units[i].sepX = 0;
+        state.units[i].sepY = 0;
+      }
+      for (let i = 0; i < state.units.length; i++) {
+        const a = state.units[i];
+        for (let j = i + 1; j < state.units.length; j++) {
+          const b = state.units[j];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const d = Math.hypot(dx, dy);
+          const minD = a.r + b.r + 3;
+          if (d > 0.01 && d < minD) {
+            const push = (minD - d) * 4.5;
+            const nx = dx / d, ny = dy / d;
+            a.sepX -= nx * push; a.sepY -= ny * push;
+            b.sepX += nx * push; b.sepY += ny * push;
+          }
         }
       }
-    }
 
-    // Dynamic world NPC spawning via isolated `world.bot_spawn` stream
-    if (nextFloat(state, "world.bot_spawn") < 0.32) {
-      const npcTypes = ["merchant", "settler", "scholar", "militia"];
-      const tIdx = Math.floor(nextFloat(state, "world.bot_spawn") * npcTypes.length);
-      const owned = state.tiles.filter(t => t.owner === "auralis");
-      if (owned.length > 0) {
-        const spot = owned[Math.floor(nextFloat(state, "world.bot_spawn") * owned.length)];
-        spawnNpc(state, npcTypes[tIdx], "auralis", spot.q, spot.r, "sự kiện thế giới");
+      // Unit AI
+      const citadel = state.slots.find(s => s.id === "citadel");
+      const wall = state.slots.find(s => s.id === "wall" && s.level > 0 && s.hp > 0);
+
+      for (const u of state.units) {
+        if (u.flash > 0) u.flash -= dt * 6;
+        if (u.swing > 0) u.swing -= dt * 5;
+        if (u.atkCd > 0) u.atkCd -= dt;
+
+        let target = null;
+        let bestDist = Infinity;
+        let targetIsStruct = false;
+
+        if (u.team === "ally") {
+          if (state.stance === "retreat") {
+            const d = Math.hypot(CITADEL_POS.x - u.x, CITADEL_POS.y - u.y);
+            if (d > 85) {
+              u.x += ((CITADEL_POS.x - u.x) / d) * u.speed * dt;
+              u.y += ((CITADEL_POS.y - u.y) / d) * u.speed * dt;
+              u.stride += dt * 10;
+            } else {
+              u.hp = Math.min(u.maxHp, u.hp + dt * 6);
+            }
+            continue;
+          }
+          const aggro = state.stance === "guard" ? 210 : 900;
+          for (const e of state.units) {
+            if (e.team !== "enemy") continue;
+            const d = Math.hypot(e.x - u.x, e.y - u.y);
+            if (d < aggro && d < bestDist) { bestDist = d; target = e; }
+          }
+          if (!target && state.stance === "guard") {
+            const hx = c.x + Math.sin(u.stride * 0.2) * 55;
+            const hy = c.y - 25;
+            const hd = Math.hypot(hx - u.x, hy - u.y);
+            if (hd > 60) {
+              u.x += ((hx - u.x) / hd) * u.speed * 0.8 * dt;
+              u.y += ((hy - u.y) / hd) * u.speed * 0.8 * dt;
+              u.stride += dt * 8;
+            }
+          }
+        } else {
+          // Enemy targets closest ally/wall/commander/citadel
+          for (const a of state.units) {
+            if (a.team !== "ally") continue;
+            const d = Math.hypot(a.x - u.x, a.y - u.y);
+            if (d < 175 && d < bestDist) { bestDist = d; target = a; }
+          }
+          if (c.hp > 0) {
+            const dc = Math.hypot(c.x - u.x, c.y - u.y);
+            if (dc < 130 && dc < bestDist) { bestDist = dc; target = c; }
+          }
+          if (!target && wall && u.y < wall.y + 10) {
+            const dw = Math.hypot(wall.x - u.x, wall.y - u.y);
+            if (dw < 260) { target = wall; bestDist = dw; targetIsStruct = true; }
+          }
+          if (!target) {
+            target = citadel;
+            bestDist = Math.hypot(citadel.x - u.x, citadel.y - u.y);
+            targetIsStruct = true;
+          }
+        }
+
+        if (target) {
+          const dx = target.x - u.x;
+          const dy = target.y - u.y;
+          const d = Math.hypot(dx, dy);
+          u.facing = dx >= 0 ? 1 : -1;
+          const effRange = u.range + (targetIsStruct ? 32 : 0);
+          if (d <= effRange) {
+            if (u.atkCd <= 0) {
+              const buff = (u.team === "ally" && c.buffTimer > 0) ? 1.45 : 1;
+              u.atkCd = u.maxCd / (buff > 1 ? 1.25 : 1);
+              u.swing = 1;
+              if (u.kind === "archer") {
+                fireArrow(u.x, u.y - 16, target, u.dmg * buff, u.team, 0);
+              } else if (targetIsStruct) {
+                target.hp -= u.dmg;
+                burstParticles(target.x + (Math.random() - 0.5) * 30, target.y, "#f97316", 3);
+                if (target.id === "citadel") {
+                  state.shake = Math.max(state.shake, 3);
+                  updateHud();
+                }
+              } else if (target === c) {
+                c.hp -= u.dmg * 0.7;
+                burstParticles(c.x, c.y - 12, "#ef4444", 3);
+              } else {
+                damageUnit(target, u.dmg * buff);
+              }
+            }
+          } else {
+            const sp = u.speed * (u.team === "ally" && c.buffTimer > 0 ? 1.3 : 1);
+            u.x += ((dx / d) * sp + u.sepX) * dt;
+            u.y += ((dy / d) * sp + u.sepY) * dt;
+            u.stride += dt * 11;
+          }
+        } else {
+          u.x += u.sepX * dt;
+          u.y += u.sepY * dt;
+        }
+        u.x = Math.max(30, Math.min(WORLD_W - 30, u.x));
+        u.y = Math.max(60, Math.min(WORLD_H - 90, u.y));
+      }
+
+      // Remove dead units
+      for (let i = state.units.length - 1; i >= 0; i--) {
+        const u = state.units[i];
+        if (u.hp <= 0) {
+          burstParticles(u.x, u.y, u.team === "enemy" ? "#ef4444" : "#3b82f6", u.kind === "giant" ? 14 : 7);
+          if (u.team === "enemy") {
+            state.gold += u.bounty;
+            state.score += u.bounty * 10;
+            addFloater(u.x, u.y - 16, `+${u.bounty}🪙`, "#fbbf24");
+            updateHud();
+          }
+          state.units.splice(i, 1);
+        }
+      }
+
+      // Check defeat / victory
+      if (citadel.hp <= 0) {
+        citadel.hp = 0;
+        updateHud();
+        gameOver();
+        return;
+      }
+      if (state.spawnQueue.length === 0 && !state.units.some(u => u.team === "enemy")) {
+        finishNight();
       }
     }
 
-    // Victory check
-    const p = state.factions.auralis;
-    if (!state.victory && p.techs.length >= TECHS.length) {
-      state.victory = "Khoa học";
-      addLog(state, "tech", "Chiến thắng Khoa học! Auralis dẫn đầu kỷ nguyên mới.");
-    }
-  }
-
-  function computeChecksum(state) {
-    const core = JSON.stringify({
-      t: state.turn,
-      s: state.seed,
-      seq: state.nextBotSeq,
-      cur: Object.entries(state.streamCursors).sort(),
-      r: state.factions.auralis.resources,
-      pop: state.factions.auralis.pop,
-      techs: state.factions.auralis.techs
-    });
-    let h = 2166136261 >>> 0;
-    for (let i = 0; i < core.length; i++) {
-      h ^= core.charCodeAt(i);
-      h = Math.imul(h, 16777619) >>> 0;
-    }
-    return h.toString(16).padStart(8, "0");
-  }
-
-  // Runtime state & UI state
-  let state = loadFromStorage() || createInitialState(12345);
-  let activeTab = "map";
-  let selectedTile = { q: 2, r: 4 };
-  let hexLayout = { radius: 22, offsetX: 0, offsetY: 0 };
-
-  const canvas = document.getElementById("map-canvas");
-  const ctx = canvas.getContext("2d");
-
-  function showToast(msg) {
-    const el = document.getElementById("toast");
-    el.textContent = msg;
-    el.classList.add("show");
-    clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => el.classList.remove("show"), 1900);
-  }
-
-  function saveToStorage() {
-    try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
-  function loadFromStorage() {
-    try {
-      const raw = localStorage.getItem(SAVE_KEY);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      if (parsed && parsed.factions && parsed.tiles && parsed.commandLog) return parsed;
-    } catch {}
-    return null;
-  }
-
-  function renderTopBar() {
-    const p = state.factions.auralis;
-    const y = calcYields(state, "auralis").net;
-    document.getElementById("sub-status").textContent =
-      `Lượt ${state.turn} · Auralis · Dân ${p.pop} · Hài lòng ${p.satisfaction}% · Seed ${state.seed}`;
-
-    const items = [
-      ["Lương", p.resources.food, y.food],
-      ["Gỗ",    p.resources.wood, y.wood],
-      ["Đá",    p.resources.stone, y.stone],
-      ["Sắt",   p.resources.iron, y.iron],
-      ["Vàng",  p.resources.gold, y.gold],
-      ["Tri",   p.resources.knowledge, y.knowledge]
-    ];
-    document.getElementById("res-strip").innerHTML = items.map(([k, v, d]) => {
-      const cls = d > 0 ? "pos" : d < 0 ? "neg" : "neu";
-      const sign = d > 0 ? "+" : "";
-      return `<div class="res-chip"><span class="k">${k}</span><span class="v">${v}</span><span class="d ${cls}">${sign}${d}</span></div>`;
-    }).join("");
-  }
-
-  function resizeCanvas() {
-    const rect = canvas.parentElement.getBoundingClientRect();
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-    canvas.height = Math.max(1, Math.floor(rect.height * dpr));
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    const w = rect.width - 20;
-    const h = rect.height - 96;
-    const radW = w / ((MAP_COLS + 0.5) * Math.sqrt(3));
-    const radH = h / (MAP_ROWS * 1.5 + 0.5);
-    const radius = Math.max(14, Math.min(34, Math.min(radW, radH)));
-    const gridW = (MAP_COLS + 0.5) * Math.sqrt(3) * radius;
-    const gridH = (MAP_ROWS * 1.5 + 0.5) * radius;
-    hexLayout = {
-      radius,
-      offsetX: (rect.width - gridW) / 2 + Math.sqrt(3) * radius * 0.5,
-      offsetY: Math.max(14, (rect.height - 76 - gridH) / 2 + radius)
-    };
-    drawMap();
-  }
-
-  function hexCenter(q, r) {
-    const { radius, offsetX, offsetY } = hexLayout;
-    const x = offsetX + q * Math.sqrt(3) * radius + (r % 2 === 1 ? (Math.sqrt(3) * radius) / 2 : 0);
-    const y = offsetY + r * 1.5 * radius;
-    return { x, y };
-  }
-
-  function drawHexPath(cx, cy, radius) {
-    ctx.beginPath();
-    for (let i = 0; i < 6; i++) {
-      const ang = (Math.PI / 180) * (60 * i - 30);
-      const px = cx + radius * Math.cos(ang);
-      const py = cy + radius * Math.sin(ang);
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    }
-    ctx.closePath();
-  }
-
-  function drawMap() {
-    const rect = canvas.parentElement.getBoundingClientRect();
-    ctx.clearRect(0, 0, rect.width, rect.height);
-    const r = hexLayout.radius;
-
-    for (const t of state.tiles) {
-      const { x, y } = hexCenter(t.q, t.r);
-      const td = TERRAIN[t.terrain];
-      drawHexPath(x, y, r - 1.2);
-      ctx.fillStyle = td.color;
-      ctx.fill();
-      if (t.owner) {
-        ctx.fillStyle = FACTIONS[t.owner].tint;
-        ctx.fill();
-        ctx.strokeStyle = FACTIONS[t.owner].color;
-        ctx.lineWidth = 1.6;
+    // Update projectiles
+    for (let i = state.projectiles.length - 1; i >= 0; i--) {
+      const p = state.projectiles[i];
+      p.t += dt / p.dur;
+      if (p.t >= 1) {
+        if (p.target && p.target.hp > 0) damageUnit(p.target, p.dmg);
+        state.projectiles.splice(i, 1);
       } else {
-        ctx.strokeStyle = td.stroke;
-        ctx.lineWidth = 1;
-      }
-      ctx.stroke();
-
-      if (t.settlement) {
-        ctx.fillStyle = FACTIONS[t.owner].color;
-        ctx.beginPath();
-        ctx.arc(x, y, Math.max(5, r * 0.28), 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#e5b84b";
-        ctx.lineWidth = 1.8;
-        ctx.stroke();
-        ctx.fillStyle = "#fff";
-        ctx.font = `bold ${Math.max(8, Math.floor(r * 0.34))}px sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "bottom";
-        ctx.fillText(FACTIONS[t.owner].name[0], x, y + r * 0.16);
-      }
-
-      if (selectedTile && selectedTile.q === t.q && selectedTile.r === t.r) {
-        drawHexPath(x, y, r - 1);
-        ctx.strokeStyle = "#e5b84b";
-        ctx.lineWidth = 2.4;
-        ctx.stroke();
+        p.x = p.sx + (p.tx - p.sx) * p.t;
+        p.y = p.sy + (p.ty - p.sy) * p.t - Math.sin(p.t * Math.PI) * 55;
       }
     }
 
-    // Draw dynamic NPC dots
-    for (const npc of state.npcs) {
-      const { x, y } = hexCenter(npc.q, npc.r);
-      ctx.fillStyle = "#e5b84b";
-      ctx.beginPath();
-      ctx.arc(x + r * 0.34, y - r * 0.28, Math.max(3, r * 0.16), 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#0b1120";
-      ctx.lineWidth = 1;
-      ctx.stroke();
+    // Particles
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const pt = state.particles[i];
+      pt.life -= dt;
+      if (pt.life <= 0) { state.particles.splice(i, 1); continue; }
+      if (pt.kind === "dot") {
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vy += 180 * dt;
+      } else if (pt.kind === "ring") {
+        pt.r = pt.maxR * (1 - pt.life / pt.maxLife);
+      }
     }
 
-    renderTileCard();
+    // Floaters
+    for (let i = state.floaters.length - 1; i >= 0; i--) {
+      const f = state.floaters[i];
+      f.life -= dt;
+      f.y -= 36 * dt;
+      if (f.life <= 0) state.floaters.splice(i, 1);
+    }
   }
 
-  function renderTileCard() {
-    const el = document.getElementById("tile-card");
-    if (!selectedTile) {
-      el.innerHTML = "Chạm vào một ô hex để xem thông tin.";
+  function fireArrow(x, y, target, dmg, team, offsetX = 0) {
+    const dist = Math.hypot(target.x - x, target.y - y);
+    state.projectiles.push({
+      sx: x + offsetX, sy: y,
+      x: x + offsetX, y,
+      tx: target.x, ty: target.y - 12,
+      t: 0, dur: Math.max(0.18, Math.min(0.45, dist / 620)),
+      dmg, team, target
+    });
+  }
+
+  function damageUnit(u, dmg) {
+    u.hp -= dmg;
+    u.flash = 1;
+    addFloater(u.x + (Math.random() - 0.5) * 14, u.y - 24, `-${Math.round(dmg)}`, u.team === "enemy" ? "#fef08a" : "#fca5a5");
+  }
+
+  // --- Rendering ---
+  function drawBackground() {
+    // Rich sunlit meadow base (shifts slightly cooler at night)
+    const grad = ctx.createLinearGradient(0, 0, 0, WORLD_H);
+    grad.addColorStop(0, "#4f8d4b");
+    grad.addColorStop(0.55, "#427b3f");
+    grad.addColorStop(1, "#336332");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+    // Subtle grass contour patches
+    ctx.fillStyle = "rgba(134, 239, 172, 0.10)";
+    ctx.beginPath(); ctx.ellipse(260, 420, 170, 110, 0.2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(760, 620, 180, 120, -0.3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(500, 1020, 290, 150, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Dirt roads converging from the 3 gates to Citadel
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    for (const [col, w] of [["#785c3a", 66], ["#a68459", 54], ["#c4a476", 34]]) {
+      ctx.strokeStyle = col;
+      ctx.lineWidth = w;
+      for (const g of SPAWN_GATES) {
+        ctx.beginPath();
+        ctx.moveTo(g.x, g.y);
+        ctx.quadraticCurveTo((g.x + 500) / 2, (g.y + 720) / 2, CITADEL_POS.x, CITADEL_POS.y);
+        ctx.stroke();
+      }
+    }
+
+    // Trees with crisp outlines & shadows
+    for (const tr of TREES) {
+      ctx.save();
+      ctx.translate(tr.x, tr.y);
+      ctx.scale(tr.s, tr.s);
+      ctx.fillStyle = "rgba(10,25,12,0.28)";
+      ctx.beginPath(); ctx.ellipse(6, 18, 30, 14, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#5c3d22";
+      ctx.fillRect(-6, -4, 12, 22);
+      ctx.fillStyle = "#265934";
+      ctx.strokeStyle = "#122c1a";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, -18, 28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#3f8c4f";
+      ctx.beginPath(); ctx.arc(-6, -24, 18, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawGateTelegraphs() {
+    if (state.phase !== "day") return;
+    const pulse = 0.75 + Math.sin(state.time * 5) * 0.25;
+    for (const g of SPAWN_GATES) {
+      const groups = state.wavePreview.filter(p => p.gate === g.id);
+      if (groups.length === 0) continue;
+      const total = groups.reduce((acc, x) => acc + x.count, 0);
+      const hasGiant = groups.some(x => x.kind === "giant");
+
+      ctx.save();
+      ctx.translate(g.x, g.y + (g.id === "north" ? 32 : 12));
+      ctx.scale(pulse, pulse);
+      ctx.fillStyle = "#dc2626";
+      ctx.strokeStyle = "#450a0a";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, 28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#fff";
+      ctx.font = "900 22px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(hasGiant ? `👹${total}` : `⚔${total}`, 0, 1);
+      ctx.restore();
+    }
+  }
+
+  function drawSlot(slot) {
+    const scale = 1 + slot.popAnim * 0.22;
+    ctx.save();
+    ctx.translate(slot.x, slot.y);
+    ctx.scale(scale, scale);
+
+    // Selection or affordable ring
+    const canAfford = slot.level < slot.maxLv && state.gold >= slot.costs[slot.level];
+    if (state.selectedSlot === slot.id) {
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.ellipse(0, 8, 56, 36, 0, 0, Math.PI * 2); ctx.stroke();
+    } else if (state.phase === "day" && canAfford) {
+      const p = 0.55 + Math.sin(state.time * 4.5) * 0.35;
+      ctx.strokeStyle = `rgba(253, 224, 71, ${p})`;
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.ellipse(0, 8, 48, 30, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    // Shadow
+    ctx.fillStyle = "rgba(10, 20, 12, 0.32)";
+    ctx.beginPath(); ctx.ellipse(0, 12, 44, 24, 0, 0, Math.PI * 2); ctx.fill();
+
+    if (slot.level === 0) {
+      ctx.fillStyle = "rgba(254, 243, 199, 0.75)";
+      ctx.strokeStyle = "#78350f";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.ellipse(0, 4, 34, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#78350f";
+      ctx.font = "900 18px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const icon = slot.type === "mill" ? "🪙" : slot.type === "tower" ? "🏹" : slot.type === "wall" ? "🧱" : "⚔";
+      ctx.fillText(icon, 0, 4);
+      ctx.restore();
       return;
     }
-    const t = state.tiles[selectedTile.r * MAP_COLS + selectedTile.q];
-    if (!t) return;
-    const td = TERRAIN[t.terrain];
-    const ownerTxt = t.owner ? FACTIONS[t.owner].name : "Chưa có chủ";
-    const npcs = state.npcs.filter(n => n.q === t.q && n.r === t.r);
-    const canClaim = !t.owner && state.tiles.some(x => x.owner === "auralis" && hexDistance(x, t) === 1);
 
-    let html = `<strong>${t.settlement || td.label}</strong> (${t.q},${t.r}) · ${ownerTxt}<br/>` +
-      `Sản lượng: +${td.food} Lương, +${td.wood} Gỗ, +${td.stone} Đá, +${td.iron} Sắt, +${td.gold} Vàng`;
-    if (npcs.length > 0) {
-      html += `<br/>NPC: ${npcs.map(n => NPC_LABELS[n.type]).join(", ")}`;
-    }
-    if (canClaim) {
-      html += `<div class="row-btns"><button class="btn-act gold" id="btn-claim-tile">Mở rộng (35 Vàng, 20 Lương)</button></div>`;
-    }
-    el.innerHTML = html;
-    const claimBtn = document.getElementById("btn-claim-tile");
-    if (claimBtn) {
-      claimBtn.onclick = () => {
-        const res = applyCommand(state, { type: "claim", q: t.q, r: t.r });
-        showToast(res.msg);
-        if (res.ok) { saveToStorage(); renderAll(); }
-      };
-    }
-  }
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 3.5;
 
-  function renderBuildDrawer() {
-    const p = state.factions.auralis;
-    const y = calcYields(state, "auralis");
-    const html = `
-      <div class="sec-title"><span>Kinh tế & Dân số</span><span style="color:var(--muted);font-size:11px">Thuế: ${p.taxRate}%</span></div>
-      <div class="stat-grid">
-        <div class="stat-box"><div class="lbl">Dân số</div><div class="val">${p.pop}/${y.bonuses.popCap}</div></div>
-        <div class="stat-box"><div class="lbl">Hài lòng</div><div class="val" style="color:${p.satisfaction >= 55 ? '#34d399' : '#f87171'}">${p.satisfaction}%</div></div>
-        <div class="stat-box"><div class="lbl">Quân lực</div><div class="val" style="color:var(--gold)">${p.power}</div></div>
-      </div>
-      <div class="card" style="margin-bottom:10px">
-        <div class="card-info">
-          <div class="card-title">Chính sách thuế</div>
-          <div class="card-desc">Thuế cao tăng Vàng nhưng giảm mức Hài lòng (S = 0.30F + 0.25H + 0.20E + 0.15J + 0.10G).</div>
-        </div>
-        <div class="row-btns" style="margin:0">
-          ${[10, 15, 25].map(rate => `<button class="btn-mini" style="${p.taxRate === rate ? 'border-color:var(--gold);color:var(--gold)' : ''}" data-tax="${rate}">${rate}%</button>`).join("")}
-        </div>
-      </div>
-      <div class="sec-title"><span>Công trình (Auralis Prime)</span></div>
-      <div class="card-list">
-        ${BUILDINGS.map(def => {
-          const count = p.buildings[def.id] || 0;
-          const costStr = Object.entries(def.cost).map(([k, v]) => `${v} ${k}`).join(" · ");
-          const canAfford = Object.entries(def.cost).every(([k, v]) => (p.resources[k] || 0) >= v);
-          return `<div class="card">
-            <div class="card-info">
-              <div class="card-title">${def.name} <span style="color:var(--gold);font-size:11px">x${count}</span></div>
-              <div class="card-desc">${def.desc}</div>
-              <div class="card-meta">Giá: ${costStr}</div>
-            </div>
-            <button class="btn-act gold" data-build="${def.id}" ${canAfford ? "" : "disabled"}>Xây</button>
-          </div>`;
-        }).join("")}
-      </div>`;
-    const el = document.getElementById("drawer-build");
-    el.innerHTML = html;
-    el.querySelectorAll("[data-tax]").forEach(btn => {
-      btn.onclick = () => {
-        const res = applyCommand(state, { type: "tax", rate: Number(btn.dataset.tax) });
-        showToast(res.msg); saveToStorage(); renderAll();
-      };
-    });
-    el.querySelectorAll("[data-build]").forEach(btn => {
-      btn.onclick = () => {
-        const res = applyCommand(state, { type: "build", buildingId: btn.dataset.build });
-        showToast(res.msg); if (res.ok) { saveToStorage(); renderAll(); }
-      };
-    });
-  }
-
-  function renderTechDrawer() {
-    const p = state.factions.auralis;
-    const html = `
-      <div class="sec-title"><span>Cây công nghệ</span><span style="color:var(--muted);font-size:11px">${p.techs.length}/${TECHS.length} hoàn tất</span></div>
-      <div class="card-list">
-        ${TECHS.map(t => {
-          const done = p.techs.includes(t.id);
-          const active = p.activeTech === t.id && !done;
-          const pct = done ? 100 : active ? Math.min(100, Math.round((p.techProgress / t.cost) * 100)) : 0;
-          return `<div class="card ${done ? "done" : active ? "active" : ""}">
-            <div class="card-info">
-              <div class="card-title">${t.name} ${done ? "✓" : ""}</div>
-              <div class="card-desc">${t.desc}</div>
-              <div class="card-meta">Chi phí: ${t.cost} Tri thức${active ? ` (${p.techProgress}/${t.cost})` : ""}</div>
-              ${(active || done) ? `<div class="progress"><div style="width:${pct}%"></div></div>` : ""}
-            </div>
-            ${done ? `<span class="pill trade">Xong</span>` : active ? `<span class="pill alliance">Đang học</span>` : `<button class="btn-act" data-tech="${t.id}">Chọn</button>`}
-          </div>`;
-        }).join("")}
-      </div>`;
-    const el = document.getElementById("drawer-tech");
-    el.innerHTML = html;
-    el.querySelectorAll("[data-tech]").forEach(btn => {
-      btn.onclick = () => {
-        const res = applyCommand(state, { type: "tech", techId: btn.dataset.tech });
-        showToast(res.msg); saveToStorage(); renderAll();
-      };
-    });
-  }
-
-  function renderDiploDrawer() {
-    const el = document.getElementById("drawer-diplo");
-    const statusLabel = { peace: "Hòa bình", trade: "Giao thương", alliance: "Liên minh", war: "Chiến tranh" };
-    el.innerHTML = `
-      <div class="sec-title"><span>Ngoại giao & AI Factions</span></div>
-      <div class="card-list">
-        ${["varkhan", "elyndor"].map(fid => {
-          const f = state.factions[fid];
-          const rel = state.diplomacy[relKey("auralis", fid)];
-          return `<div class="card" style="flex-direction:column;align-items:stretch">
-            <div style="display:flex;justify-content:space-between;align-items:center">
-              <div class="card-title" style="color:${FACTIONS[fid].color}">${f.name}</div>
-              <span class="pill ${rel.status}">${statusLabel[rel.status]}</span>
-            </div>
-            <div class="card-desc">Quan hệ: <strong>${rel.relation}</strong> · Dân: ${f.pop} · Quân lực: ${f.power} · Tech: ${f.techs.length}</div>
-            <div class="row-btns">
-              <button class="btn-act gold" data-diplo="${fid}:gift">Tặng lễ (40 Vàng)</button>
-              <button class="btn-act green" data-diplo="${fid}:trade" ${rel.status === "war" || rel.status === "trade" || rel.status === "alliance" ? "disabled" : ""}>Giao thương</button>
-              <button class="btn-act" data-diplo="${fid}:alliance" ${rel.status === "war" || rel.status === "alliance" ? "disabled" : ""}>Liên minh</button>
-              ${rel.status === "war"
-                ? `<button class="btn-act green" data-diplo="${fid}:peace">Hòa ước (30 Vàng)</button>`
-                : `<button class="btn-act danger" data-diplo="${fid}:war">Tuyên chiến</button>`}
-            </div>
-          </div>`;
-        }).join("")}
-      </div>
-      <div class="sec-title" style="margin-top:8px"><span>Dynamic NPC đang hoạt động (${state.npcs.length})</span></div>
-      <div class="card-list">
-        ${state.npcs.slice(-12).reverse().map(n => `
-          <div class="card">
-            <div class="card-info">
-              <div class="card-title">${NPC_LABELS[n.type]} · <span style="color:var(--cyan);font-size:11px">${n.id}</span></div>
-              <div class="card-desc">Phe: ${FACTIONS[n.owner].name} · Vị trí (${n.q},${n.r}) · Sinh lượt ${n.bornTurn}</div>
-            </div>
-          </div>`).join("")}
-      </div>`;
-
-    el.querySelectorAll("[data-diplo]").forEach(btn => {
-      btn.onclick = () => {
-        const [target, action] = btn.dataset.diplo.split(":");
-        const res = applyCommand(state, { type: "diplo", target, action });
-        showToast(res.msg); if (res.ok) { saveToStorage(); renderAll(); }
-      };
-    });
-  }
-
-  function renderLogDrawer() {
-    const el = document.getElementById("drawer-log");
-    el.innerHTML = `
-      <div class="sec-title"><span>Sử ký chiến dịch (Living Legacy)</span><span style="color:var(--muted);font-size:10px">Checksum: ${computeChecksum(state)}</span></div>
-      <div class="card-list">
-        ${state.log.map(entry => `<div class="log-item ${entry.kind}"><span class="t">L${entry.turn}</span>${entry.text}</div>`).join("")}
-      </div>`;
-  }
-
-  function renderAll() {
-    renderTopBar();
-    drawMap();
-    if (activeTab === "build") renderBuildDrawer();
-    if (activeTab === "tech") renderTechDrawer();
-    if (activeTab === "diplo") renderDiploDrawer();
-    if (activeTab === "log") renderLogDrawer();
-  }
-
-  function setTab(tab) {
-    activeTab = tab;
-    document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-    ["build", "tech", "diplo", "log"].forEach(id => {
-      document.getElementById(`drawer-${id}`).classList.toggle("open", id === tab);
-    });
-    document.getElementById("map-overlay").style.display = tab === "map" ? "flex" : "none";
-    renderAll();
-  }
-
-  canvas.addEventListener("pointerdown", (ev) => {
-    const rect = canvas.getBoundingClientRect();
-    const px = ev.clientX - rect.left;
-    const py = ev.clientY - rect.top;
-    let best = null;
-    let bestDist = Infinity;
-    for (const t of state.tiles) {
-      const c = hexCenter(t.q, t.r);
-      const d = Math.hypot(px - c.x, py - c.y);
-      if (d < hexLayout.radius && d < bestDist) {
-        bestDist = d;
-        best = { q: t.q, r: t.r };
+    if (slot.type === "citadel") {
+      const h = 58 + slot.level * 12;
+      ctx.fillStyle = "#cbd5e1";
+      ctx.fillRect(-52, -h + 20, 104, h);
+      ctx.strokeRect(-52, -h + 20, 104, h);
+      // Towers
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillRect(-62, -h - 6, 26, h + 26); ctx.strokeRect(-62, -h - 6, 26, h + 26);
+      ctx.fillRect(36, -h - 6, 26, h + 26); ctx.strokeRect(36, -h - 6, 26, h + 26);
+      // Royal blue roofs
+      ctx.fillStyle = "#1d4ed8";
+      for (const tx of [-49, 49]) {
+        ctx.beginPath(); ctx.moveTo(tx - 18, -h - 4); ctx.lineTo(tx, -h - 32); ctx.lineTo(tx + 18, -h - 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      // Crown banner
+      ctx.fillStyle = "#fbbf24";
+      ctx.fillRect(-16, -h - 14, 32, 20); ctx.strokeRect(-16, -h - 14, 32, 20);
+      ctx.fillStyle = "#7c2d12";
+      ctx.fillRect(-14, -18, 28, 38); ctx.strokeRect(-14, -18, 28, 38);
+      drawHpBar(0, -h - 44, 96, slot.hp / slot.maxHp, "#22c55e");
+    } else if (slot.type === "mill") {
+      ctx.fillStyle = "#fef3c7";
+      ctx.fillRect(-26, -24, 52, 36); ctx.strokeRect(-26, -24, 52, 36);
+      ctx.fillStyle = "#d97706";
+      ctx.beginPath(); ctx.moveTo(-34, -22); ctx.lineTo(0, -48); ctx.lineTo(34, -22); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Spinning windmill blades
+      ctx.save();
+      ctx.translate(0, -34);
+      ctx.rotate(state.time * (1.2 + slot.level * 0.4));
+      ctx.fillStyle = "#fbbf24";
+      ctx.fillRect(-4, -26, 8, 52); ctx.fillRect(-26, -4, 52, 8);
+      ctx.restore();
+    } else if (slot.type === "tower") {
+      const h = 44 + slot.level * 8;
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillRect(-20, -h + 10, 40, h); ctx.strokeRect(-20, -h + 10, 40, h);
+      ctx.fillStyle = "#2563eb";
+      ctx.beginPath(); ctx.moveTo(-26, -h + 12); ctx.lineTo(0, -h - 18); ctx.lineTo(26, -h + 12); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (slot.type === "barracks") {
+      ctx.fillStyle = "#64748b";
+      ctx.fillRect(-30, -22, 60, 34); ctx.strokeRect(-30, -22, 60, 34);
+      ctx.fillStyle = slot.id === "bar_w" ? "#2563eb" : "#0284c7";
+      ctx.beginPath(); ctx.moveTo(-36, -20); ctx.lineTo(0, -44); ctx.lineTo(36, -20); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fff";
+      ctx.font = "900 18px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(slot.id === "bar_w" ? "⚔" : "🏹", 0, -4);
+    } else if (slot.type === "wall") {
+      if (slot.hp <= 0 && state.phase === "night") {
+        ctx.fillStyle = "rgba(100,116,139,0.5)";
+        ctx.fillRect(-55, -8, 110, 18);
+      } else {
+        ctx.fillStyle = slot.level >= 2 ? "#cbd5e1" : "#92400e";
+        ctx.fillRect(-72, -24, 144, 34); ctx.strokeRect(-72, -24, 144, 34);
+        drawHpBar(0, -34, 90, slot.hp / slot.maxHp, "#38bdf8");
       }
     }
-    if (best) {
-      selectedTile = best;
-      drawMap();
+
+    // Level pips
+    for (let i = 0; i < slot.level; i++) {
+      ctx.fillStyle = "#fbbf24";
+      ctx.beginPath();
+      ctx.arc((i - (slot.level - 1) / 2) * 12, 24, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#451a03"; ctx.lineWidth = 1.5; ctx.stroke();
     }
-  });
+    ctx.restore();
+  }
 
-  document.querySelectorAll(".nav-btn").forEach(btn => {
-    btn.onclick = () => setTab(btn.dataset.tab);
-  });
+  function drawUnit(u) {
+    const bob = Math.abs(Math.sin(u.stride)) * 4;
+    ctx.save();
+    ctx.translate(u.x, u.y);
 
-  document.getElementById("btn-next-turn").onclick = () => {
-    applyCommand(state, { type: "end_turn" });
-    saveToStorage();
-    renderAll();
-    showToast(`Sang lượt ${state.turn}`);
-  };
+    // Ground shadow
+    ctx.fillStyle = "rgba(0,0,0,0.3)";
+    ctx.beginPath(); ctx.ellipse(0, 6, u.r * 0.9, u.r * 0.45, 0, 0, Math.PI * 2); ctx.fill();
 
-  const modal = document.getElementById("modal-menu");
-  document.getElementById("btn-menu").onclick = () => {
-    document.getElementById("replay-info").textContent =
-      `Seed: ${state.seed} · Lượt: ${state.turn} · Lệnh đã ghi: ${state.commandLog.length} · Next Bot Seq: ${state.nextBotSeq} · Checksum: ${computeChecksum(state)}`;
-    document.getElementById("input-seed").value = state.seed;
-    modal.classList.add("open");
-  };
-  document.getElementById("btn-close-modal").onclick = () => modal.classList.remove("open");
+    // Body (articulated stick-war silhouette with bold readable outline)
+    const bodyCol = u.flash > 0.2 ? "#fff" : u.color;
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 3;
+    ctx.fillStyle = bodyCol;
 
-  document.getElementById("btn-new-game").onclick = () => {
-    state = createInitialState(document.getElementById("input-seed").value);
-    saveToStorage();
-    modal.classList.remove("open");
-    renderAll();
-    showToast(`Đã tạo chiến dịch Seed ${state.seed}`);
-  };
+    // Legs
+    const legSwing = Math.sin(u.stride) * 5;
+    ctx.beginPath();
+    ctx.moveTo(-4, -4 - bob); ctx.lineTo(-4 + legSwing, 6);
+    ctx.moveTo(4, -4 - bob); ctx.lineTo(4 - legSwing, 6);
+    ctx.stroke();
 
-  document.getElementById("btn-save-local").onclick = () => {
-    showToast(saveToStorage() ? "Đã lưu chiến dịch trên máy." : "Không thể lưu.");
-  };
+    // Torso
+    ctx.beginPath();
+    ctx.arc(0, -14 - bob, u.r * 0.85, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
 
-  document.getElementById("btn-load-local").onclick = () => {
-    const loaded = loadFromStorage();
-    if (loaded) {
-      state = loaded;
-      modal.classList.remove("open");
-      renderAll();
-      showToast(`Đã tải lượt ${state.turn}.`);
-    } else {
-      showToast("Chưa có bản lưu.");
+    // Head
+    ctx.fillStyle = u.flash > 0.2 ? "#fff" : (u.team === "ally" ? "#fde68a" : "#fca5a5");
+    ctx.beginPath();
+    ctx.arc(0, -14 - u.r * 1.1 - bob, u.r * 0.58, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    // Weapon
+    const ang = u.swing > 0 ? u.swing * 1.4 * u.facing : 0.25 * u.facing;
+    ctx.save();
+    ctx.translate(u.facing * u.r * 0.7, -14 - bob);
+    ctx.rotate(ang);
+    ctx.strokeStyle = u.kind === "archer" ? "#92400e" : "#e2e8f0";
+    ctx.lineWidth = u.kind === "giant" ? 7 : 4;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(u.facing * (u.kind === "giant" ? 30 : 18), -14);
+    ctx.stroke();
+    ctx.restore();
+
+    if (u.hp < u.maxHp) {
+      drawHpBar(0, -u.r * 2.5 - 12 - bob, u.kind === "giant" ? 44 : 26, u.hp / u.maxHp, u.team === "ally" ? "#22c55e" : "#ef4444");
     }
-  };
+    ctx.restore();
+  }
 
-  document.getElementById("btn-export-json").onclick = () => {
-    document.getElementById("json-box").value = JSON.stringify(state);
-    showToast("Đã xuất JSON.");
-  };
+  function drawCommander() {
+    const c = state.commander;
+    ctx.save();
+    ctx.translate(c.x, c.y);
 
-  document.getElementById("btn-import-json").onclick = () => {
-    try {
-      const parsed = JSON.parse(document.getElementById("json-box").value);
-      if (!parsed.factions || !parsed.tiles || !parsed.commandLog) throw new Error("invalid");
-      state = parsed;
-      saveToStorage();
-      modal.classList.remove("open");
-      renderAll();
-      showToast("Đã nhập JSON save.");
-    } catch {
-      showToast("JSON không hợp lệ.");
+    // Aura ring when rally buffed
+    if (c.buffTimer > 0) {
+      ctx.strokeStyle = `rgba(96, 165, 250, ${0.45 + Math.sin(state.time * 10) * 0.25})`;
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.ellipse(0, 6, 32, 18, 0, 0, Math.PI * 2); ctx.stroke();
     }
-  };
 
-  document.getElementById("btn-verify-replay").onclick = () => {
-    const sim = createInitialState(state.seed);
-    for (const cmd of state.commandLog) applyCommand(sim, cmd, false);
-    const a = computeChecksum(state);
-    const b = computeChecksum(sim);
-    showToast(a === b ? `Replay KHỚP 100% (${a})` : `Lệch replay: ${a} ≠ ${b}`);
-  };
+    // Shadow
+    ctx.fillStyle = "rgba(0,0,0,0.34)";
+    ctx.beginPath(); ctx.ellipse(0, 10, 22, 10, 0, 0, Math.PI * 2); ctx.fill();
 
-  window.addEventListener("resize", resizeCanvas);
-  resizeCanvas();
-  renderAll();
+    const bob = Math.abs(Math.sin(c.stride)) * 4;
+    // Fluttering cape
+    ctx.fillStyle = "#dc2626";
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(-c.facing * 8, -26 - bob);
+    ctx.lineTo(-c.facing * 26 - Math.sin(state.time * 8) * 5, -4 - bob);
+    ctx.lineTo(-c.facing * 4, -8 - bob);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    // Armor body
+    ctx.fillStyle = "#2563eb";
+    ctx.beginPath(); ctx.arc(0, -18 - bob, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // Crowned head
+    ctx.fillStyle = "#fde68a";
+    ctx.beginPath(); ctx.arc(0, -37 - bob, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#fbbf24";
+    ctx.beginPath();
+    ctx.moveTo(-10, -43 - bob); ctx.lineTo(-8, -55 - bob); ctx.lineTo(-2, -47 - bob);
+    ctx.lineTo(0, -57 - bob); ctx.lineTo(3, -47 - bob); ctx.lineTo(9, -55 - bob); ctx.lineTo(10, -43 - bob);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    // Great sword
+    ctx.save();
+    ctx.translate(c.facing * 14, -18 - bob);
+    ctx.rotate(c.swingAnim > 0 ? (1 - c.swingAnim) * 2.2 * c.facing : -0.3 * c.facing);
+    ctx.strokeStyle = "#fef08a";
+    ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(c.facing * 28, -22); ctx.stroke();
+    ctx.restore();
+
+    if (c.hp < c.maxHp) {
+      drawHpBar(0, -68 - bob, 40, c.hp / c.maxHp, "#38bdf8");
+    }
+    ctx.restore();
+  }
+
+  function drawHpBar(x, y, w, ratio, color) {
+    const r = Math.max(0, Math.min(1, ratio));
+    ctx.fillStyle = "rgba(15,23,42,0.85)";
+    ctx.fillRect(x - w / 2, y, w, 6);
+    ctx.fillStyle = color;
+    ctx.fillRect(x - w / 2 + 1, y + 1, (w - 2) * r, 4);
+  }
+
+  function render() {
+    ctx.save();
+    ctx.fillStyle = "#1b3820";
+    ctx.fillRect(0, 0, view.w, view.h);
+
+    const sx = state.shake > 0 ? (Math.random() - 0.5) * state.shake * 3 : 0;
+    const sy = state.shake > 0 ? (Math.random() - 0.5) * state.shake * 3 : 0;
+    ctx.translate(view.ox + sx, view.oy + sy);
+    ctx.scale(view.scale, view.scale);
+
+    drawBackground();
+    drawGateTelegraphs();
+
+    // Sort slots + units + commander by Y for crisp 2.5D depth
+    const drawables = [];
+    for (const s of state.slots) drawables.push({ y: s.y, fn: () => drawSlot(s) });
+    for (const u of state.units) drawables.push({ y: u.y, fn: () => drawUnit(u) });
+    drawables.push({ y: state.commander.y, fn: drawCommander });
+    drawables.sort((a, b) => a.y - b.y);
+    for (const d of drawables) d.fn();
+
+    // Projectiles
+    for (const p of state.projectiles) {
+      ctx.strokeStyle = p.team === "ally" ? "#fef08a" : "#fca5a5";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x - (p.tx - p.sx) * 0.06, p.y - (p.ty - p.sy) * 0.06 + 4);
+      ctx.stroke();
+    }
+
+    // Particles
+    for (const pt of state.particles) {
+      const alpha = Math.max(0, pt.life / pt.maxLife);
+      ctx.globalAlpha = alpha;
+      if (pt.kind === "dot") {
+        ctx.fillStyle = pt.color;
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
+      } else if (pt.kind === "ring") {
+        ctx.strokeStyle = pt.color;
+        ctx.lineWidth = 5 * alpha;
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // Floating numbers
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (const f of state.floaters) {
+      ctx.globalAlpha = Math.max(0, f.life / f.maxLife);
+      ctx.font = "900 22px sans-serif";
+      ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 4;
+      ctx.strokeText(f.text, f.x, f.y);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y);
+      ctx.globalAlpha = 1;
+    }
+
+    // Smooth night atmospheric tint
+    if (state.nightBlend > 0.01) {
+      ctx.fillStyle = `rgba(12, 20, 48, ${state.nightBlend * 0.36})`;
+      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+      // Warm torchlight around Citadel
+      const glow = ctx.createRadialGradient(CITADEL_POS.x, CITADEL_POS.y - 20, 20, CITADEL_POS.x, CITADEL_POS.y - 20, 270);
+      glow.addColorStop(0, `rgba(251, 191, 36, ${state.nightBlend * 0.28})`);
+      glow.addColorStop(1, "rgba(251, 191, 36, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(CITADEL_POS.x, CITADEL_POS.y - 20, 270, 0, Math.PI * 2); ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  let lastTs = 0;
+  function loop(ts) {
+    const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000 || 0.016));
+    lastTs = ts;
+    if (state) {
+      update(dt);
+      render();
+    }
+    requestAnimationFrame(loop);
+  }
+
+  // Init
+  const best = loadBestWave();
+  if (best > 0) document.getElementById("best-score").textContent = `Kỷ lục của bạn: Đêm ${best}`;
+  window.addEventListener("resize", resize);
+  resize();
+  createGame(false);
+  requestAnimationFrame(loop);
 })();
 </script>
 </body>
