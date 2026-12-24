@@ -1,0 +1,11 @@
+{
+  "appId": "com.empire.ageoflegacy",
+  "appName": "Empire: Age of Legacy",
+  "webDir": "../web-25d",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
