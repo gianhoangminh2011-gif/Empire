@@ -5,6 +5,7 @@ from typing import Literal
 
 from empire.agents.governor import OrderedDirective, run_governor_queue
 from empire.agents.roster import BotRoster, spawn_bot
+from empire.core.random_streams import normalize_cursors
 from empire.core.resources import INITIAL_RESOURCES, Resources
 from empire.core.stats import UpgradeRule, request_stat_upgrade
 from empire.world.eras import EraName, SeasonConfig
@@ -61,6 +62,13 @@ class WorldState:
     food_upkeep_per_bot: int = 1
     seed: int = 42
     season: SeasonConfig = SeasonConfig()
+    stream_cursors: tuple[tuple[str, int], ...] = ()
+    next_bot_seq: int = 0
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "stream_cursors", normalize_cursors(self.stream_cursors))
+        if isinstance(self.next_bot_seq, bool) or not isinstance(self.next_bot_seq, int) or self.next_bot_seq < 0:
+            raise ValueError(f"next_bot_seq phải là số nguyên không âm, nhận {self.next_bot_seq!r}")
 
     @classmethod
     def new_game(
